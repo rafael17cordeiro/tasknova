@@ -191,6 +191,156 @@ No automated unit or integration tests were written. Adding them (for example Je
 
 - The dashboard is optimized for desktop screens; the fixed-width sidebar is not adapted to mobile devices.
 
+## 12. Deployment & Execution
+
+### Requirements
+
+| Tool                                                                                        | Purpose                                       | Required |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------- | -------- |
+| [Git](https://git-scm.com/)                                                                 | Clone the repository                          | Yes      |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) (includes Docker Compose) | Run the whole application                     | Yes      |
+| [Node.js](https://nodejs.org/) 18 or later                                                  | Only for the development setup without Docker | No       |
+
+### Option A: run everything with Docker (recommended)
+
+**1. Start Docker Desktop** and wait until it is running.
+
+**2. Clone the repository**
+
+```bash
+git clone https://github.com/rafael17cordeiro/tasknova.git
+cd tasknova
+```
+
+**3. Create the environment file**
+
+macOS / Linux:
+
+```bash
+cp .env.example .env
+```
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` and replace the placeholder values:
+
+| Variable            | What to put                        |
+| ------------------- | ---------------------------------- |
+| `POSTGRES_PASSWORD` | Any password (replace `change_me`) |
+| `JWT_SECRET`        | A long random string (see below)   |
+
+To generate a random `JWT_SECRET`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+(Without Node.js, any random string of 40 or more characters works.)
+
+**4. Build and start**
+
+```bash
+docker compose up --build
+```
+
+The first run downloads images and compiles the frontend, which takes a few minutes. The application is ready when the log shows:
+
+```
+tasknova-backend | Servidor a correr na porta 3000
+tasknova-backend | Ligação à base de dados estabelecida com sucesso
+```
+
+**5. Open the application**
+
+| Service                | URL                              |
+| ---------------------- | -------------------------------- |
+| Application (frontend) | http://localhost:8080            |
+| REST API               | http://localhost:3000/api        |
+| Health check           | http://localhost:3000/api/health |
+
+Create an account on the registration page and start using it. No data is preloaded.
+
+**6. Stop the application**
+
+```bash
+docker compose down
+```
+
+This keeps the database data. To also delete the database volume (all users, projects and tasks):
+
+```bash
+docker compose down -v
+```
+
+To run in the background, use `docker compose up -d --build`.
+
+### Environment variables
+
+Root `.env` (read by Docker Compose):
+
+| Variable            | Description                                                                                              |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_USER`     | Database user                                                                                            |
+| `POSTGRES_PASSWORD` | Database password                                                                                        |
+| `POSTGRES_DB`       | Database name                                                                                            |
+| `JWT_SECRET`        | Secret used to sign tokens (long and random)                                                             |
+| `JWT_EXPIRES_IN`    | Token lifetime (for example `7d`)                                                                        |
+| `VITE_API_URL`      | API address as seen by the browser (`http://localhost:3000/api`). It is fixed when the frontend is built |
+
+The database schema (`backend/sql/schema.sql`) is created automatically the first time the database starts.
+
+### Option B: development setup (backend and frontend outside Docker)
+
+Only the database runs in Docker. Requires Node.js 18 or later.
+
+**1. Start the database**
+
+```bash
+docker compose up -d db
+```
+
+**2. Backend** (terminal 1)
+
+Copy `backend/.env.example` to `backend/.env` and set `DB_PASSWORD` to the same value as `POSTGRES_PASSWORD` in the root `.env`, and a `JWT_SECRET`. Then:
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+**3. Frontend** (terminal 2)
+
+Copy `frontend/.env.example` to `frontend/.env`. Then:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The development frontend runs at http://localhost:5173 and the API at http://localhost:3000.
+
+### Troubleshooting
+
+| Problem                                                               | Cause                                                    | Solution                                                                               |
+| --------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `failed to connect to the docker API`                                 | Docker Desktop is not running                            | Open Docker Desktop and retry                                                          |
+| `The "POSTGRES_PASSWORD" variable is not set`                         | The root `.env` is missing or misnamed                   | Create `.env` next to `docker-compose.yml` (see step 3)                                |
+| `Database is uninitialized and superuser password is not specified`   | Empty `POSTGRES_PASSWORD`                                | Fill it in `.env`, then run `docker compose down -v` and start again                   |
+| `port is already allocated` (3000, 5432 or 8080)                      | Another program uses the port                            | Stop that program, or change the left side of the port mapping in `docker-compose.yml` |
+| Registration or login fails and the browser calls the wrong address   | `VITE_API_URL` is missing or was changed after the build | Fix `.env` and rebuild with `docker compose up --build`                                |
+| Tables are missing after editing `schema.sql`                         | The schema only runs on the first start                  | Run `docker compose down -v` and start again (this deletes the data)                   |
+| `password authentication failed` after changing the database password | The existing volume keeps the old password               | Run `docker compose down -v` and start again                                           |
+
+### Deployment target
+
+The application is delivered as Docker containers and runs on any machine with Docker. No cloud hosting was used.
+
 ## 13. Final Documentation
 
 ### Purpose
