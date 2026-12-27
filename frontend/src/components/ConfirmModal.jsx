@@ -11,7 +11,7 @@ export default function ConfirmModal({ open, onClose, onConfirm, title, message,
                     disabled={loading}
                     className="px-4 py-2 rounded-lg border border-line hover:bg-primary-50 transition-colors"
                 >
-                    Cancelar
+                    Cancel
                 </button>
                 <button
                     onClick={onConfirm}
@@ -19,7 +19,7 @@ export default function ConfirmModal({ open, onClose, onConfirm, title, message,
                     className="flex items-center gap-2 px-4 py-2 rounded-lg bg-danger text-white font-medium hover:opacity-90 disabled:opacity-60 transition"
                 >
                     {loading && <Loader2 size={16} className="animate-spin" />}
-                    Eliminar
+                    Delete
                 </button>
             </div>
         </Modal>

@@ -20,7 +20,7 @@ export default function DashboardPage() {
     const [projectToDelete, setProjectToDelete] = useState(null);
     const [deleting, setDeleting] = useState(false);
 
-    // Carrega os projetos quando o Dashboard aparece
+    // Load projects when the Dashboard mounts
     useEffect(() => {
         const loadProjects = async () => {
             try {
@@ -28,7 +28,7 @@ export default function DashboardPage() {
                 setProjects(data.projects);
                 if (data.projects.length > 0) setSelectedId(data.projects[0].id);
             } catch {
-                toast.error('Não foi possível carregar os projetos');
+                toast.error('Unable to load projects');
             } finally {
                 setLoading(false);
             }
@@ -41,10 +41,10 @@ export default function DashboardPage() {
             const { data } = await api.post('/projects', { name });
             setProjects((prev) => [...prev, data.project]);
             setSelectedId(data.project.id);
-            toast.success('Projeto criado');
+            toast.success('Project created');
             return true;
         } catch (error) {
-            toast.error(getErrorMessage(error, 'Não foi possível criar o projeto'));
+            toast.error(getErrorMessage(error, 'Unable to create project'));
             return false;
         }
     }, []);
@@ -55,14 +55,14 @@ export default function DashboardPage() {
             await api.delete(`/projects/${projectToDelete.id}`);
             const remaining = projects.filter((p) => p.id !== projectToDelete.id);
             setProjects(remaining);
-            // Se apagámos o projeto selecionado, seleciona o primeiro que sobra
+            // If we deleted the selected project, select the first remaining one
             if (selectedId === projectToDelete.id) {
                 setSelectedId(remaining.length > 0 ? remaining[0].id : null);
             }
-            toast.success('Projeto eliminado');
+            toast.success('Project deleted');
             setProjectToDelete(null);
         } catch {
-            toast.error('Não foi possível eliminar o projeto');
+            toast.error('Unable to delete project');
         } finally {
             setDeleting(false);
         }
@@ -90,8 +90,8 @@ export default function DashboardPage() {
                 ) : (
                     <div className="h-full flex flex-col items-center justify-center text-center text-ink-muted">
                         <FolderOpen size={48} className="mb-4 text-primary-300" />
-                        <p className="text-lg font-medium text-ink">Nenhum projeto selecionado</p>
-                        <p className="mt-1">Cria um projeto na barra lateral para começar.</p>
+                        <p className="text-lg font-medium text-ink">No project selected</p>
+                        <p className="mt-1">Create a project in the sidebar to get started.</p>
                     </div>
                 )}
             </main>
@@ -107,10 +107,10 @@ export default function DashboardPage() {
                 onClose={() => setProjectToDelete(null)}
                 onConfirm={handleDeleteProject}
                 loading={deleting}
-                title="Eliminar projeto"
+                title="Delete project"
                 message={
                     projectToDelete
-                        ? `Tens a certeza que queres eliminar "${projectToDelete.name}"? Todas as tarefas deste projeto serão eliminadas e esta ação não pode ser desfeita.`
+                        ? `Are you sure you want to delete "${projectToDelete.name}"? All tasks in this project will be deleted and this action cannot be undone.`
                         : ''
                 }
             />

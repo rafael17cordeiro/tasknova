@@ -2,13 +2,13 @@ import { Pencil, Trash2, CalendarDays } from 'lucide-react';
 import { STATUSES, priorityMeta } from '../constants';
 
 const formatDate = (value) =>
-    new Date(value.slice(0, 10) + 'T00:00:00').toLocaleDateString('pt-PT', {
+    new Date(value.slice(0, 10) + 'T00:00:00').toLocaleDateString('en-US', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
     });
 
-// Compara apenas a data (sem horas) para saber se já passou
+// Compare only the date (without time) to check if it has already passed
 const isOverdue = (deadline, status) => {
     if (!deadline || status === 'done') return false;
     const today = new Date();
@@ -40,7 +40,7 @@ export default function TaskRow({ task, onEdit, onDelete, onStatusChange }) {
                         >
                             <CalendarDays size={14} />
                             {formatDate(task.deadline)}
-                            {overdue && ' (atrasada)'}
+                            {overdue && ' (overdue)'}
                         </span>
                     )}
                 </div>
@@ -50,7 +50,7 @@ export default function TaskRow({ task, onEdit, onDelete, onStatusChange }) {
                 <select
                     value={task.status}
                     onChange={(e) => onStatusChange(task, e.target.value)}
-                    aria-label={`Estado da tarefa ${task.title}`}
+                    aria-label={`Status for task ${task.title}`}
                     className="rounded-lg border border-line bg-surface px-2 py-1.5 text-sm outline-none focus:border-primary-500 focus:shadow-glow"
                 >
                     {STATUSES.map((s) => (
@@ -59,14 +59,14 @@ export default function TaskRow({ task, onEdit, onDelete, onStatusChange }) {
                 </select>
                 <button
                     onClick={() => onEdit(task)}
-                    aria-label={`Editar tarefa ${task.title}`}
+                    aria-label={`Edit task ${task.title}`}
                     className="p-2 rounded-lg text-ink-muted hover:bg-primary-50 hover:text-primary-600 transition-colors"
                 >
                     <Pencil size={16} />
                 </button>
                 <button
                     onClick={() => onDelete(task)}
-                    aria-label={`Eliminar tarefa ${task.title}`}
+                    aria-label={`Delete task ${task.title}`}
                     className="p-2 rounded-lg text-ink-muted hover:bg-danger/10 hover:text-danger transition-colors"
                 >
                     <Trash2 size={16} />

@@ -14,14 +14,14 @@ export default function LoginPage() {
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false);
 
-    // Se já tem sessão, vai direto para a aplicação
+    // If already signed in, go straight to the app
     if (user) return <Navigate to="/" replace />;
 
     const validate = () => {
         const newErrors = {};
-        if (!email.trim()) newErrors.email = 'O email é obrigatório';
-        else if (!isValidEmail(email.trim())) newErrors.email = 'Formato de email inválido';
-        if (!password) newErrors.password = 'A palavra-passe é obrigatória';
+        if (!email.trim()) newErrors.email = 'Email is required';
+        else if (!isValidEmail(email.trim())) newErrors.email = 'Invalid email format';
+        if (!password) newErrors.password = 'Password is required';
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -33,13 +33,13 @@ export default function LoginPage() {
         setLoading(true);
         try {
             await login(email.trim(), password);
-            toast.success('Sessão iniciada com sucesso');
+            toast.success('Signed in successfully');
             navigate('/');
         } catch (error) {
             const message =
                 error.response?.status === 401
-                    ? 'Email ou palavra-passe incorretos'
-                    : 'Não foi possível iniciar sessão. Tenta novamente.';
+                    ? 'Incorrect email or password'
+                    : 'Unable to sign in. Please try again.';
             toast.error(message);
         } finally {
             setLoading(false);
@@ -56,8 +56,8 @@ export default function LoginPage() {
                     <h1 className="text-3xl font-bold">TaskNova</h1>
                 </div>
 
-                <h2 className="text-xl font-semibold">Bem-vindo de volta</h2>
-                <p className="text-ink-muted mt-1 mb-6">Inicia sessão para aceder ao teu espaço de trabalho.</p>
+                <h2 className="text-xl font-semibold">Welcome back</h2>
+                <p className="text-ink-muted mt-1 mb-6">Sign in to access your workspace.</p>
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-4">
                     <div>
@@ -70,14 +70,14 @@ export default function LoginPage() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 className="w-full rounded-lg border border-line pl-10 pr-3 py-2 outline-none focus:border-primary-500 focus:shadow-glow transition"
-                                placeholder="o.teu@email.com"
+                                placeholder="your@email.com"
                             />
                         </div>
                         {errors.email && <p className="text-sm text-danger mt-1">{errors.email}</p>}
                     </div>
 
                     <div>
-                        <label htmlFor="password" className="block text-sm font-medium mb-1">Palavra-passe</label>
+                        <label htmlFor="password" className="block text-sm font-medium mb-1">Password</label>
                         <div className="relative">
                             <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
                             <input
@@ -98,13 +98,13 @@ export default function LoginPage() {
                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary-600 text-white font-medium hover:bg-primary-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
                     >
                         {loading && <Loader2 size={18} className="animate-spin" />}
-                        Iniciar sessão
+                        Sign in
                     </button>
                 </form>
 
                 <p className="text-sm text-ink-muted text-center mt-6">
-                    Ainda não tens conta?{' '}
-                    <Link to="/register" className="text-primary-600 font-medium hover:underline">Cria uma agora</Link>
+                    Don&apos;t have an account yet?{' '}
+                    <Link to="/register" className="text-primary-600 font-medium hover:underline">Create one now</Link>
                 </p>
             </div>
         </div>

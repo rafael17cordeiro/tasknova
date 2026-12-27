@@ -17,11 +17,11 @@ export default function CreateProjectModal({ open, onClose, onCreate }) {
         e.preventDefault();
 
         if (!name.trim()) {
-            setError('O nome do projeto é obrigatório');
+            setError('Project name is required');
             return;
         }
         if (name.trim().length > 100) {
-            setError('O nome deve ter no máximo 100 caracteres');
+            setError('Name must be at most 100 characters');
             return;
         }
 
@@ -33,10 +33,10 @@ export default function CreateProjectModal({ open, onClose, onCreate }) {
     };
 
     return (
-        <Modal open={open} onClose={handleClose} title="Novo projeto">
+        <Modal open={open} onClose={handleClose} title="New project">
             <form onSubmit={handleSubmit} noValidate>
                 <label htmlFor="project-name" className="block text-sm font-medium mb-1">
-                    Nome do projeto
+                    Project name
                 </label>
                 <input
                     id="project-name"
@@ -45,7 +45,7 @@ export default function CreateProjectModal({ open, onClose, onCreate }) {
                     onChange={(e) => setName(e.target.value)}
                     autoFocus
                     className="w-full rounded-lg border border-line px-3 py-2 outline-none focus:border-primary-500 focus:shadow-glow transition"
-                    placeholder="Ex.: Faculdade"
+                    placeholder="e.g., University"
                 />
                 {error && <p className="text-sm text-danger mt-1">{error}</p>}
 
@@ -55,7 +55,7 @@ export default function CreateProjectModal({ open, onClose, onCreate }) {
                         onClick={handleClose}
                         className="px-4 py-2 rounded-lg border border-line hover:bg-primary-50 transition-colors"
                     >
-                        Cancelar
+                        Cancel
                     </button>
                     <button
                         type="submit"
@@ -63,7 +63,7 @@ export default function CreateProjectModal({ open, onClose, onCreate }) {
                         className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 text-white font-medium hover:bg-primary-700 disabled:opacity-60 transition-colors"
                     >
                         {loading && <Loader2 size={16} className="animate-spin" />}
-                        Criar projeto
+                        Create project
                     </button>
                 </div>
             </form>

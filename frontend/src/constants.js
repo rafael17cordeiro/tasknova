@@ -6,9 +6,9 @@ export const STATUSES = [
 ];
 
 export const PRIORITIES = [
-  { value: "low", label: "Baixa", className: "bg-primary-50 text-primary-700" },
-  { value: "medium", label: "Média", className: "bg-warning/15 text-warning" },
-  { value: "high", label: "Alta", className: "bg-danger/10 text-danger" },
+  { value: "low", label: "Low", className: "bg-primary-50 text-primary-700" },
+  { value: "medium", label: "Medium", className: "bg-warning/15 text-warning" },
+  { value: "high", label: "High", className: "bg-danger/10 text-danger" },
 ];
 
 export const priorityMeta = (value) =>

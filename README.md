@@ -250,8 +250,8 @@ docker compose up --build
 The first run downloads images and compiles the frontend, which takes a few minutes. The application is ready when the log shows:
 
 ```
-tasknova-backend | Servidor a correr na porta 3000
-tasknova-backend | Ligação à base de dados estabelecida com sucesso
+tasknova-backend | Server running on port 3000
+tasknova-backend | Database connection established successfully
 ```
 
 **5. Open the application**
@@ -377,7 +377,6 @@ TaskNova helps individuals and small teams organize their work into projects and
 - No password recovery, email verification or login rate limiting.
 - No project renaming and no pagination of tasks.
 - The application runs over HTTP only; a production deployment would need HTTPS.
-- Server error messages are in English while the interface is in Portuguese.
 - The interface language is fixed (no internationalization).
 
 ### Future improvements

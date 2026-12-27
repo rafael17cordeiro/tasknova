@@ -15,26 +15,26 @@ export default function TaskBoard({ project }) {
     const [tasks, setTasks] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // Filtros
+    // Filters
     const [searchInput, setSearchInput] = useState('');
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
     const [priorityFilter, setPriorityFilter] = useState('');
 
-    // Modais
+    // Modals
     const [modalOpen, setModalOpen] = useState(false);
     const [editingTask, setEditingTask] = useState(null);
     const [modalKey, setModalKey] = useState(0);
     const [taskToDelete, setTaskToDelete] = useState(null);
     const [deleting, setDeleting] = useState(false);
 
-    // Debounce: só atualiza a pesquisa 400 ms depois da última tecla
+    // Debounce: only update the search 400 ms after the last keystroke
     useEffect(() => {
         const timer = setTimeout(() => setSearch(searchInput), 400);
         return () => clearTimeout(timer);
     }, [searchInput]);
 
-    // Carrega as tarefas sempre que o projeto ou um filtro muda
+    // Load tasks whenever the project or a filter changes
     useEffect(() => {
         let cancelled = false;
 
@@ -49,14 +49,14 @@ export default function TaskBoard({ project }) {
                 const { data } = await api.get(`/projects/${project.id}/tasks`, { params });
                 if (!cancelled) setTasks(data.tasks);
             } catch {
-                if (!cancelled) toast.error('Não foi possível carregar as tarefas');
+                if (!cancelled) toast.error('Unable to load tasks');
             } finally {
                 if (!cancelled) setLoading(false);
             }
         };
 
         loadTasks();
-        // Se o projeto/filtro mudar antes da resposta chegar, ignora a resposta antiga
+        // If the project/filter changes before the response arrives, ignore the stale response
         return () => {
             cancelled = true;
         };
@@ -74,7 +74,7 @@ export default function TaskBoard({ project }) {
         setModalOpen(true);
     };
 
-    // Recarrega a lista a partir do servidor (mantém os filtros ativos corretos)
+    // Reload the list from the server (keeps active filters accurate)
     const reload = useCallback(async () => {
         const params = {};
         if (statusFilter) params.status = statusFilter;
@@ -88,15 +88,15 @@ export default function TaskBoard({ project }) {
         try {
             if (editingTask) {
                 await api.put(`/tasks/${editingTask.id}`, values);
-                toast.success('Tarefa atualizada');
+                toast.success('Task updated');
             } else {
                 await api.post(`/projects/${project.id}/tasks`, values);
-                toast.success('Tarefa criada');
+                toast.success('Task created');
             }
             await reload();
             return true;
         } catch (error) {
-            toast.error(getErrorMessage(error, 'Não foi possível guardar a tarefa'));
+            toast.error(getErrorMessage(error, 'Unable to save task'));
             return false;
         }
     };
@@ -105,9 +105,9 @@ export default function TaskBoard({ project }) {
         try {
             await api.put(`/tasks/${task.id}`, { status: newStatus });
             await reload();
-            toast.success('Estado atualizado');
+            toast.success('Status updated');
         } catch (error) {
-            toast.error(getErrorMessage(error, 'Não foi possível atualizar o estado'));
+            toast.error(getErrorMessage(error, 'Unable to update status'));
         }
     };
 
@@ -116,10 +116,10 @@ export default function TaskBoard({ project }) {
         try {
             await api.delete(`/tasks/${taskToDelete.id}`);
             setTasks((prev) => prev.filter((t) => t.id !== taskToDelete.id));
-            toast.success('Tarefa eliminada');
+            toast.success('Task deleted');
             setTaskToDelete(null);
         } catch {
-            toast.error('Não foi possível eliminar a tarefa');
+            toast.error('Unable to delete task');
         } finally {
             setDeleting(false);
         }
@@ -133,19 +133,19 @@ export default function TaskBoard({ project }) {
                 <div>
                     <h1 className="text-3xl font-bold">{project.name}</h1>
                     <p className="text-ink-muted mt-1">
-                        {tasks.length} {tasks.length === 1 ? 'tarefa' : 'tarefas'}
-                        {hasFilters && ' (filtradas)'}
+                        {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
+                        {hasFilters && ' (filtered)'}
                     </p>
                 </div>
                 <button
                     onClick={openCreate}
                     className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary-600 text-white font-medium hover:bg-primary-700 transition-colors shrink-0"
                 >
-                    <Plus size={18} /> Nova tarefa
+                    <Plus size={18} /> New task
                 </button>
             </div>
 
-            {/* Barra de ferramentas */}
+            {/* Toolbar */}
             <div className="flex flex-col gap-3 sm:flex-row mb-5">
                 <div className="relative flex-1">
                     <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
@@ -153,18 +153,18 @@ export default function TaskBoard({ project }) {
                         type="text"
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
-                        placeholder="Pesquisar tarefas pelo título..."
-                        aria-label="Pesquisar tarefas"
+                        placeholder="Search tasks by title..."
+                        aria-label="Search tasks"
                         className="w-full rounded-lg border border-line bg-surface pl-10 pr-3 py-2 outline-none focus:border-primary-500 focus:shadow-glow transition"
                     />
                 </div>
                 <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    aria-label="Filtrar por estado"
+                    aria-label="Filter by status"
                     className={selectClass}
                 >
-                    <option value="">Todos os estados</option>
+                    <option value="">All statuses</option>
                     {STATUSES.map((s) => (
                         <option key={s.value} value={s.value}>{s.label}</option>
                     ))}
@@ -172,27 +172,27 @@ export default function TaskBoard({ project }) {
                 <select
                     value={priorityFilter}
                     onChange={(e) => setPriorityFilter(e.target.value)}
-                    aria-label="Filtrar por prioridade"
+                    aria-label="Filter by priority"
                     className={selectClass}
                 >
-                    <option value="">Todas as prioridades</option>
+                    <option value="">All priorities</option>
                     {PRIORITIES.map((p) => (
                         <option key={p.value} value={p.value}>{p.label}</option>
                     ))}
                 </select>
             </div>
 
-            {/* Lista */}
+            {/* List */}
             {loading ? (
-                <p className="text-ink-muted">A carregar tarefas...</p>
+                <p className="text-ink-muted">Loading tasks...</p>
             ) : tasks.length === 0 ? (
                 <div className="flex flex-col items-center text-center text-ink-muted py-16">
                     <ClipboardList size={48} className="mb-4 text-primary-300" />
                     <p className="text-lg font-medium text-ink">
-                        {hasFilters ? 'Nenhuma tarefa corresponde aos filtros' : 'Ainda não há tarefas neste projeto'}
+                        {hasFilters ? 'No tasks match your filters' : 'No tasks in this project yet'}
                     </p>
                     <p className="mt-1">
-                        {hasFilters ? 'Experimenta alterar a pesquisa ou os filtros.' : 'Carrega em "Nova tarefa" para criar a primeira.'}
+                        {hasFilters ? 'Try changing your search or filters.' : 'Click "New task" to create your first one.'}
                     </p>
                 </div>
             ) : (
@@ -222,8 +222,8 @@ export default function TaskBoard({ project }) {
                 onClose={() => setTaskToDelete(null)}
                 onConfirm={handleDelete}
                 loading={deleting}
-                title="Eliminar tarefa"
-                message={taskToDelete ? `Tens a certeza que queres eliminar "${taskToDelete.title}"? Esta ação não pode ser desfeita.` : ''}
+                title="Delete task"
+                message={taskToDelete ? `Are you sure you want to delete "${taskToDelete.title}"? This action cannot be undone.` : ''}
             />
         </div>
     );

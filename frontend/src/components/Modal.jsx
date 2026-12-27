@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { X } from 'lucide-react';
 
 export default function Modal({ open, onClose, title, children }) {
-    // Fecha com a tecla Esc e bloqueia o scroll da página enquanto está aberto
+    // Close with the Esc key and lock page scroll while open
     useEffect(() => {
         if (!open) return;
 
@@ -36,7 +36,7 @@ export default function Modal({ open, onClose, title, children }) {
                     <h2 className="text-xl font-semibold">{title}</h2>
                     <button
                         onClick={onClose}
-                        aria-label="Fechar"
+                        aria-label="Close"
                         className="p-1 rounded-lg text-ink-muted hover:bg-primary-50 transition-colors"
                     >
                         <X size={20} />
