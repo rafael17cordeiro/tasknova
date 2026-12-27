@@ -1,6 +1,6 @@
 # TaskNova: Professional Workflow Manager
 
-**Documentation (Google Doc):** https://docs.google.com/document/d/1UxzWjl-XfmcdVDGrc3_9XTSgEbD47PnfaTrzOTQ8tt8/edit?usp=sharing
+**Documentation (Google Doc):** https://docs.google.com/document/d/18ARxp9npmwYo62XEitDkJFYyJtSLwqh0i9EZtR2mSNw/edit?usp=sharing
 
 ## 1. Project Title
 
