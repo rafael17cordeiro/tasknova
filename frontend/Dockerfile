@@ -8,9 +8,6 @@ RUN npm ci
 
 COPY . .
 
-# O endereço da API é fixado no código durante a compilação
-ARG VITE_API_URL
-ENV VITE_API_URL=$VITE_API_URL
 
 RUN npm run build
 
