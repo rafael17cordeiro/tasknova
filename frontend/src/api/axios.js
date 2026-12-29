@@ -4,7 +4,7 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
 });
 
-// Antes de cada pedido, acrescenta o token (se existir)
+// Before each request, adds the token (if it exists)
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("tasknova_token");
   if (token) {
@@ -13,7 +13,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Se o servidor responder 401 (token inválido ou expirado), termina a sessão
+// If the server responds with 401 (invalid or expired token), end the session
 api.interceptors.response.use(
   (response) => response,
   (error) => {

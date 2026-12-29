@@ -1,10 +1,10 @@
-// Devolve a mensagem de erro mais útil para mostrar ao utilizador
+// Returns the most useful error message to show to the user
 export const getErrorMessage = (error, fallback) => {
-  // O servidor não respondeu (desligado ou sem rede)
+  // The server did not respond (down or no network)
   if (!error.response) {
-    return "Não foi possível contactar o servidor. Verifica a tua ligação.";
+    return "Could not reach the server. Check your connection.";
   }
-  // Erros de validação (400): o servidor explica o motivo
+  // Validation errors (400): the server explains the reason
   if (error.response.status === 400 && error.response.data?.message) {
     return error.response.data.message;
   }

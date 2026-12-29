@@ -1,5 +1,5 @@
-// Valida params, query e body com esquemas Zod.
-// Em caso de erro responde 400; caso contrário guarda os dados limpos em req.validated.
+// Validates params, query and body with Zod schemas.
+// On error it responds with 400; otherwise it stores the cleaned data in req.validated.
 export const validate = (schemas) => (req, res, next) => {
   const validated = {};
   const errors = [];
@@ -8,7 +8,7 @@ export const validate = (schemas) => (req, res, next) => {
     const schema = schemas[source];
     if (!schema) continue;
 
-    // Sem corpo (ou sem Content-Type JSON) o Express deixa req.body como undefined
+    // Without a body (or without a JSON Content-Type) Express leaves req.body as undefined
     const input = source === "body" ? (req.body ?? {}) : req[source];
     const result = schema.safeParse(input);
 
@@ -25,7 +25,7 @@ export const validate = (schemas) => (req, res, next) => {
   }
 
   if (errors.length > 0) {
-    // "message" mantém o formato que o frontend já lê; "errors" traz o detalhe completo
+    // "message" keeps the format the frontend already reads; "errors" has the full detail
     return res.status(400).json({ message: errors[0].message, errors });
   }
 

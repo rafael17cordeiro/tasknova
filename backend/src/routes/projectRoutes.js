@@ -17,14 +17,14 @@ import {
 
 const router = express.Router();
 
-// Todas as rotas deste ficheiro exigem autenticação (corre antes da validação)
+// All routes in this file require authentication (runs before validation)
 router.use(protect);
 
 router.get("/", getProjects);
 router.post("/", validate({ body: createProjectSchema }), createProject);
 router.delete("/:id", validate({ params: idParams }), deleteProject);
 
-// Tarefas de um projeto
+// Tasks of a project
 router.get(
   "/:projectId/tasks",
   validate({ params: projectIdParams, query: taskFiltersSchema }),

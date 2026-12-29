@@ -1,76 +1,76 @@
-OK   201        (esperado 201) register válido
-OK   200        (esperado 200) login válido
-OK   201        (esperado 201) criar projeto válido
-OK   201        (esperado 201) criar tarefa válida
-FAIL 500        (esperado 400) register name numérico  → Server error
-OK   400        (esperado 400) register email numérico
-FAIL 500        (esperado 400) register password objeto  → Server error
-FAIL 500        (esperado 400) register sem corpo  → Server error
-OK   400        (esperado 400) register JSON malformado
-OK   400        (esperado 400) register corpo é array
-OK   400        (esperado 400) register email inválido
-OK   400        (esperado 400) register palavra-passe curta
-OK   400        (esperado 400) register nome só espaços
-FAIL 500        (esperado 400) login email numérico  → Server error
-FAIL 500        (esperado 400) login sem corpo  → Server error
-FAIL 401        (esperado 400) login password array  → Invalid credentials
-OK   401        (esperado 401) login credenciais erradas
-OK   401        (esperado 401) rota protegida sem token
-FAIL 500        (esperado 400) projeto name numérico  → Server error
-FAIL 500        (esperado 400) projeto name array  → Server error
-FAIL 500        (esperado 400) projeto sem corpo  → Server error
-OK   400        (esperado 400) projeto name vazio
-OK   400        (esperado 400) projeto name >100
-OK   400        (esperado 400) DELETE projeto id=abc
-FAIL 404        (esperado 400) DELETE projeto id=12abc  → Project not found
-FAIL 500        (esperado 400) DELETE projeto id=99999999999  → Server error
-FAIL 404        (esperado 400) DELETE projeto id=-1  → Project not found
-FAIL 404        (esperado 400) DELETE projeto id=0  → Project not found
-FAIL 200        (esperado 400) DELETE projeto id=1.5  → Project deleted
-FAIL 404        (esperado 400) DELETE projeto id=1e3  → Project not found
-OK   404        (esperado 404) DELETE projeto inexistente (id válido)
-OK   400        (esperado 400) GET tarefas projectId=abc
-FAIL 500        (esperado 400) GET tarefas projectId=99999999999  → Server error
-FAIL 404        (esperado 400) GET tarefas projectId=0  → Project not found
-OK   404        (esperado 404) GET tarefas projeto inexistente
-FAIL 404        (esperado 400) filtro status inválido  → Project not found
-FAIL 404        (esperado 400) filtro status repetido  → Project not found
-FAIL 404        (esperado 400) filtro search repetido  → Project not found
-FAIL 404        (esperado 400) filtro priority inválido  → Project not found
-FAIL 404        (esperado 200) filtros válidos combinados  → Project not found
-FAIL 404        (esperado 400) tarefa title numérico  → Project not found
-FAIL 404        (esperado 400) tarefa sem corpo  → Project not found
-FAIL 404        (esperado 400) tarefa sem title  → Project not found
-FAIL 404        (esperado 400) tarefa title >150  → Project not found
-FAIL 404        (esperado 400) tarefa description numérica  → Project not found
-FAIL 404        (esperado 400) tarefa status numérico  → Project not found
-FAIL 404        (esperado 400) tarefa status inválido  → Project not found
-FAIL 404        (esperado 400) tarefa priority objeto  → Project not found
-FAIL 404        (esperado 400) tarefa deadline numérico  → Project not found
-FAIL 404        (esperado 400) tarefa deadline texto  → Project not found
-FAIL 404        (esperado 400) tarefa deadline 2026-02-30  → Project not found
-FAIL 404        (esperado 400) tarefa deadline mês 13  → Project not found
-OK   404        (esperado 404) tarefa projeto de outro/inexistente
-FAIL 404        (esperado 201) tarefa mínima válida  → Project not found
-FAIL 404        (esperado 201) tarefa com deadline null  → Project not found
-OK   400        (esperado 400) PUT tarefa id=abc
-FAIL 500        (esperado 400) PUT tarefa id=99999999999  → Server error
-FAIL 404        (esperado 400) PUT tarefa id=0  → Task not found
-FAIL 500        (esperado 400) PUT sem corpo  → Server error
-FAIL 404        (esperado 400) PUT corpo vazio {}  → Task not found
-FAIL 500        (esperado 400) PUT title numérico  → Server error
-OK   400        (esperado 400) PUT title vazio
-OK   400        (esperado 400) PUT status inválido
-OK   400        (esperado 400) PUT deadline inválido
-FAIL 500        (esperado 400) PUT description numérica  → Server error
-OK   404        (esperado 404) PUT tarefa inexistente (id válido)
-FAIL 404        (esperado 200) PUT só estado  → Task not found
-FAIL 404        (esperado 200) PUT limpar descrição e data  → Task not found
-FAIL não limpou (esperado NULL) PUT limpou descrição e data (NULL)  → 
-FAIL 404        (esperado 200) PUT todos os campos  → Task not found
-OK   400        (esperado 400) DELETE tarefa id=abc
-OK   404        (esperado 404) DELETE tarefa inexistente
-FAIL 404        (esperado 200) DELETE tarefa válida  → Task not found
-OK   404        (esperado 404) rota desconhecida
+OK   201        (expected 201) valid register
+OK   200        (expected 200) valid login
+OK   201        (expected 201) valid create project
+OK   201        (expected 201) valid create task
+FAIL 500        (expected 400) register numeric name  → Server error
+OK   400        (expected 400) register numeric email
+FAIL 500        (expected 400) register object password  → Server error
+FAIL 500        (expected 400) register without body  → Server error
+OK   400        (expected 400) register malformed JSON
+OK   400        (expected 400) register body is an array
+OK   400        (expected 400) register invalid email
+OK   400        (expected 400) register short password
+OK   400        (expected 400) register name with only spaces
+FAIL 500        (expected 400) login numeric email  → Server error
+FAIL 500        (expected 400) login without body  → Server error
+FAIL 401        (expected 400) login array password  → Invalid credentials
+OK   401        (expected 401) login wrong credentials
+OK   401        (expected 401) protected route without token
+FAIL 500        (expected 400) project numeric name  → Server error
+FAIL 500        (expected 400) project array name  → Server error
+FAIL 500        (expected 400) project without body  → Server error
+OK   400        (expected 400) project empty name
+OK   400        (expected 400) project name over 100 characters
+OK   400        (expected 400) DELETE project id=abc
+FAIL 404        (expected 400) DELETE project id=12abc  → Project not found
+FAIL 500        (expected 400) DELETE project id=99999999999  → Server error
+FAIL 404        (expected 400) DELETE project id=-1  → Project not found
+FAIL 404        (expected 400) DELETE project id=0  → Project not found
+FAIL 200        (expected 400) DELETE project id=1.5  → Project deleted
+FAIL 404        (expected 400) DELETE project id=1e3  → Project not found
+OK   404        (expected 404) DELETE non-existent project (valid id)
+OK   400        (expected 400) GET tasks projectId=abc
+FAIL 500        (expected 400) GET tasks projectId=99999999999  → Server error
+FAIL 404        (expected 400) GET tasks projectId=0  → Project not found
+OK   404        (expected 404) GET tasks of non-existent project
+FAIL 404        (expected 400) invalid status filter  → Project not found
+FAIL 404        (expected 400) repeated status filter  → Project not found
+FAIL 404        (expected 400) repeated search filter  → Project not found
+FAIL 404        (expected 400) invalid priority filter  → Project not found
+FAIL 404        (expected 200) valid combined filters  → Project not found
+FAIL 404        (expected 400) task numeric title  → Project not found
+FAIL 404        (expected 400) task without body  → Project not found
+FAIL 404        (expected 400) task without title  → Project not found
+FAIL 404        (expected 400) task title over 150 characters  → Project not found
+FAIL 404        (expected 400) task numeric description  → Project not found
+FAIL 404        (expected 400) task numeric status  → Project not found
+FAIL 404        (expected 400) task invalid status  → Project not found
+FAIL 404        (expected 400) task object priority  → Project not found
+FAIL 404        (expected 400) task numeric deadline  → Project not found
+FAIL 404        (expected 400) task text deadline  → Project not found
+FAIL 404        (expected 400) task deadline 2026-02-30  → Project not found
+FAIL 404        (expected 400) task deadline month 13  → Project not found
+OK   404        (expected 404) task in another user's or non-existent project
+FAIL 404        (expected 201) valid minimal task  → Project not found
+FAIL 404        (expected 201) task with null deadline  → Project not found
+OK   400        (expected 400) PUT task id=abc
+FAIL 500        (expected 400) PUT task id=99999999999  → Server error
+FAIL 404        (expected 400) PUT task id=0  → Task not found
+FAIL 500        (expected 400) PUT without body  → Server error
+FAIL 404        (expected 400) PUT empty body {}  → Task not found
+FAIL 500        (expected 400) PUT numeric title  → Server error
+OK   400        (expected 400) PUT empty title
+OK   400        (expected 400) PUT invalid status
+OK   400        (expected 400) PUT invalid deadline
+FAIL 500        (expected 400) PUT numeric description  → Server error
+OK   404        (expected 404) PUT non-existent task (valid id)
+FAIL 404        (expected 200) PUT status only  → Task not found
+FAIL 404        (expected 200) PUT clear description and date  → Task not found
+FAIL not cleared (expected NULL) PUT cleared description and date (NULL)  → 
+FAIL 404        (expected 200) PUT all fields  → Task not found
+OK   400        (expected 400) DELETE task id=abc
+OK   404        (expected 404) DELETE non-existent task
+FAIL 404        (expected 200) DELETE valid task  → Task not found
+OK   404        (expected 404) unknown route
 
-27/74 testes passaram; erros 500: 14
+27/74 tests passed; 500 errors: 14

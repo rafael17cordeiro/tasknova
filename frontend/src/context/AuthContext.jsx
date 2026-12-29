@@ -2,7 +2,7 @@ import { useState } from 'react';
 import api from '../api/axios';
 import { AuthContext } from './auth-context';
 
-// Lê o utilizador guardado, com proteção contra dados corrompidos
+// Reads the stored user, protected against corrupted data
 const loadStoredUser = () => {
     try {
         const stored = localStorage.getItem('tasknova_user');

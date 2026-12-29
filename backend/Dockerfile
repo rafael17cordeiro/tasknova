@@ -2,12 +2,12 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-# Copia só os ficheiros de dependências primeiro: o Docker guarda esta camada
-# em cache e só reinstala se o package.json mudar
+# Copy only the dependency files first: Docker caches this layer
+# and only reinstalls if package.json changes
 COPY package*.json ./
 RUN npm ci --omit=dev
 
-# Copia o resto do código
+# Copy the rest of the code
 COPY . .
 
 EXPOSE 3000

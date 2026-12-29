@@ -1,76 +1,76 @@
-OK   201        (esperado 201) register válido
-OK   200        (esperado 200) login válido
-OK   201        (esperado 201) criar projeto válido
-OK   201        (esperado 201) criar tarefa válida
-OK   400        (esperado 400) register name numérico
-OK   400        (esperado 400) register email numérico
-OK   400        (esperado 400) register password objeto
-OK   400        (esperado 400) register sem corpo
-OK   400        (esperado 400) register JSON malformado
-OK   400        (esperado 400) register corpo é array
-OK   400        (esperado 400) register email inválido
-OK   400        (esperado 400) register palavra-passe curta
-OK   400        (esperado 400) register nome só espaços
-OK   400        (esperado 400) login email numérico
-OK   400        (esperado 400) login sem corpo
-OK   400        (esperado 400) login password array
-OK   401        (esperado 401) login credenciais erradas
-OK   401        (esperado 401) rota protegida sem token
-OK   400        (esperado 400) projeto name numérico
-OK   400        (esperado 400) projeto name array
-OK   400        (esperado 400) projeto sem corpo
-OK   400        (esperado 400) projeto name vazio
-OK   400        (esperado 400) projeto name >100
-OK   400        (esperado 400) DELETE projeto id=abc
-OK   400        (esperado 400) DELETE projeto id=12abc
-OK   400        (esperado 400) DELETE projeto id=99999999999
-OK   400        (esperado 400) DELETE projeto id=-1
-OK   400        (esperado 400) DELETE projeto id=0
-OK   400        (esperado 400) DELETE projeto id=1.5
-OK   400        (esperado 400) DELETE projeto id=1e3
-OK   404        (esperado 404) DELETE projeto inexistente (id válido)
-OK   400        (esperado 400) GET tarefas projectId=abc
-OK   400        (esperado 400) GET tarefas projectId=99999999999
-OK   400        (esperado 400) GET tarefas projectId=0
-OK   404        (esperado 404) GET tarefas projeto inexistente
-OK   400        (esperado 400) filtro status inválido
-OK   400        (esperado 400) filtro status repetido
-OK   400        (esperado 400) filtro search repetido
-OK   400        (esperado 400) filtro priority inválido
-OK   200        (esperado 200) filtros válidos combinados
-OK   400        (esperado 400) tarefa title numérico
-OK   400        (esperado 400) tarefa sem corpo
-OK   400        (esperado 400) tarefa sem title
-OK   400        (esperado 400) tarefa title >150
-OK   400        (esperado 400) tarefa description numérica
-OK   400        (esperado 400) tarefa status numérico
-OK   400        (esperado 400) tarefa status inválido
-OK   400        (esperado 400) tarefa priority objeto
-OK   400        (esperado 400) tarefa deadline numérico
-OK   400        (esperado 400) tarefa deadline texto
-OK   400        (esperado 400) tarefa deadline 2026-02-30
-OK   400        (esperado 400) tarefa deadline mês 13
-OK   404        (esperado 404) tarefa projeto de outro/inexistente
-OK   201        (esperado 201) tarefa mínima válida
-OK   201        (esperado 201) tarefa com deadline null
-OK   400        (esperado 400) PUT tarefa id=abc
-OK   400        (esperado 400) PUT tarefa id=99999999999
-OK   400        (esperado 400) PUT tarefa id=0
-OK   400        (esperado 400) PUT sem corpo
-OK   400        (esperado 400) PUT corpo vazio {}
-OK   400        (esperado 400) PUT title numérico
-OK   400        (esperado 400) PUT title vazio
-OK   400        (esperado 400) PUT status inválido
-OK   400        (esperado 400) PUT deadline inválido
-OK   400        (esperado 400) PUT description numérica
-OK   404        (esperado 404) PUT tarefa inexistente (id válido)
-OK   200        (esperado 200) PUT só estado
-OK   200        (esperado 200) PUT limpar descrição e data
-OK   NULL       (esperado NULL) PUT limpou descrição e data (NULL)
-OK   200        (esperado 200) PUT todos os campos
-OK   400        (esperado 400) DELETE tarefa id=abc
-OK   404        (esperado 404) DELETE tarefa inexistente
-OK   200        (esperado 200) DELETE tarefa válida
-OK   404        (esperado 404) rota desconhecida
+OK   201        (expected 201) valid register
+OK   200        (expected 200) valid login
+OK   201        (expected 201) valid create project
+OK   201        (expected 201) valid create task
+OK   400        (expected 400) register numeric name
+OK   400        (expected 400) register numeric email
+OK   400        (expected 400) register object password
+OK   400        (expected 400) register without body
+OK   400        (expected 400) register malformed JSON
+OK   400        (expected 400) register body is an array
+OK   400        (expected 400) register invalid email
+OK   400        (expected 400) register short password
+OK   400        (expected 400) register name with only spaces
+OK   400        (expected 400) login numeric email
+OK   400        (expected 400) login without body
+OK   400        (expected 400) login array password
+OK   401        (expected 401) login wrong credentials
+OK   401        (expected 401) protected route without token
+OK   400        (expected 400) project numeric name
+OK   400        (expected 400) project array name
+OK   400        (expected 400) project without body
+OK   400        (expected 400) project empty name
+OK   400        (expected 400) project name over 100 characters
+OK   400        (expected 400) DELETE project id=abc
+OK   400        (expected 400) DELETE project id=12abc
+OK   400        (expected 400) DELETE project id=99999999999
+OK   400        (expected 400) DELETE project id=-1
+OK   400        (expected 400) DELETE project id=0
+OK   400        (expected 400) DELETE project id=1.5
+OK   400        (expected 400) DELETE project id=1e3
+OK   404        (expected 404) DELETE non-existent project (valid id)
+OK   400        (expected 400) GET tasks projectId=abc
+OK   400        (expected 400) GET tasks projectId=99999999999
+OK   400        (expected 400) GET tasks projectId=0
+OK   404        (expected 404) GET tasks of non-existent project
+OK   400        (expected 400) invalid status filter
+OK   400        (expected 400) repeated status filter
+OK   400        (expected 400) repeated search filter
+OK   400        (expected 400) invalid priority filter
+OK   200        (expected 200) valid combined filters
+OK   400        (expected 400) task numeric title
+OK   400        (expected 400) task without body
+OK   400        (expected 400) task without title
+OK   400        (expected 400) task title over 150 characters
+OK   400        (expected 400) task numeric description
+OK   400        (expected 400) task numeric status
+OK   400        (expected 400) task invalid status
+OK   400        (expected 400) task object priority
+OK   400        (expected 400) task numeric deadline
+OK   400        (expected 400) task text deadline
+OK   400        (expected 400) task deadline 2026-02-30
+OK   400        (expected 400) task deadline month 13
+OK   404        (expected 404) task in another user's or non-existent project
+OK   201        (expected 201) valid minimal task
+OK   201        (expected 201) task with null deadline
+OK   400        (expected 400) PUT task id=abc
+OK   400        (expected 400) PUT task id=99999999999
+OK   400        (expected 400) PUT task id=0
+OK   400        (expected 400) PUT without body
+OK   400        (expected 400) PUT empty body {}
+OK   400        (expected 400) PUT numeric title
+OK   400        (expected 400) PUT empty title
+OK   400        (expected 400) PUT invalid status
+OK   400        (expected 400) PUT invalid deadline
+OK   400        (expected 400) PUT numeric description
+OK   404        (expected 404) PUT non-existent task (valid id)
+OK   200        (expected 200) PUT status only
+OK   200        (expected 200) PUT clear description and date
+OK   NULL       (expected NULL) PUT cleared description and date (NULL)
+OK   200        (expected 200) PUT all fields
+OK   400        (expected 400) DELETE task id=abc
+OK   404        (expected 404) DELETE non-existent task
+OK   200        (expected 200) DELETE valid task
+OK   404        (expected 404) unknown route
 
-74/74 testes passaram; erros 500: 0
+74/74 tests passed; 500 errors: 0

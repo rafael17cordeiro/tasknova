@@ -5,8 +5,8 @@ dotenv.config();
 
 const { Pool } = pg;
 
-// Um Pool mantém várias ligações abertas e reutiliza-as,
-// o que é mais eficiente do que abrir uma ligação por pedido.
+// A Pool keeps several connections open and reuses them,
+// which is more efficient than opening one connection per request.
 const pool = new Pool({
   host: process.env.DB_HOST,
   port: process.env.DB_PORT,

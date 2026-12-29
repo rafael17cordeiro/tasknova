@@ -3,12 +3,12 @@
 @import "tailwindcss";
 
 @theme {
-  /* Tipos de letra */
+  /* Fonts */
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display:
     "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
 
-  /* Azul elétrico (cor principal) */
+  /* Electric blue (main color) */
   --color-primary-50: #eef4ff;
   --color-primary-100: #dbe7ff;
   --color-primary-200: #bcd3ff;
@@ -20,31 +20,31 @@
   --color-primary-800: #16349c;
   --color-primary-900: #162f7a;
 
-  /* Ciano (cor de realce) */
+  /* Cyan (accent color) */
   --color-accent-300: #67e8f9;
   --color-accent-400: #22d3ee;
   --color-accent-500: #06b6d4;
   --color-accent-600: #0891b2;
 
-  /* Superfícies e texto */
+  /* Surfaces and text */
   --color-canvas: #f5f8ff;
   --color-surface: #ffffff;
   --color-ink: #0b1220;
   --color-ink-muted: #5b6785;
   --color-line: #e3e9f5;
 
-  /* Estados */
+  /* States */
   --color-success: #10b981;
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
 
-  /* Sombras */
+  /* Shadows */
   --shadow-card:
     0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -8px rgb(47 102 255 / 0.14);
   --shadow-glow: 0 0 0 4px rgb(47 102 255 / 0.15);
 }
 
-/* Estilos base aplicados a toda a aplicação */
+/* Base styles applied to the whole application */
 @layer base {
   body {
     background-color: var(--color-canvas);

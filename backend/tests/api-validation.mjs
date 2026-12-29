@@ -1,4 +1,4 @@
-// Testa respostas da API a dados inválidos (esperado 400) e válidos (2xx/404/401).
+// Tests API responses to invalid data (expected 400) and valid data (2xx/404/401).
 const BASE = process.env.BASE_URL || "http://localhost:3000/api";
 const json = { "Content-Type": "application/json" };
 let token = "";
@@ -22,7 +22,7 @@ async function call(
   try {
     data = await res.json();
   } catch {
-    /* corpo não-JSON */
+    /* non-JSON body */
   }
   return { status: res.status, data };
 }
@@ -34,21 +34,21 @@ async function check(name, expected, method, path, opts) {
 }
 
 const email = `t${Date.now()}@test.com`;
-// ---- Preparação (válidos)
-let r = await check("register válido", 201, "POST", "/auth/register", {
-  body: { name: "Teste", email, password: "123456" },
+// ---- Setup (valid requests)
+let r = await check("valid register", 201, "POST", "/auth/register", {
+  body: { name: "Test", email, password: "123456" },
   auth: false,
 });
 token = r.data?.token ?? "";
-r = await check("login válido", 200, "POST", "/auth/login", {
+r = await check("valid login", 200, "POST", "/auth/login", {
   body: { email, password: "123456" },
   auth: false,
 });
-r = await check("criar projeto válido", 201, "POST", "/projects", {
+r = await check("valid create project", 201, "POST", "/projects", {
   body: { name: "P1" },
 });
 const pid = r.data?.project?.id;
-r = await check("criar tarefa válida", 201, "POST", `/projects/${pid}/tasks`, {
+r = await check("valid create task", 201, "POST", `/projects/${pid}/tasks`, {
   body: {
     title: "T1",
     description: "d",
@@ -58,203 +58,200 @@ r = await check("criar tarefa válida", 201, "POST", `/projects/${pid}/tasks`, {
 });
 const tid = r.data?.task?.id;
 
-// ---- Auth: tipos e corpo inválidos
-await check("register name numérico", 400, "POST", "/auth/register", {
+// ---- Auth: invalid types and bodies
+await check("register numeric name", 400, "POST", "/auth/register", {
   body: { name: 123, email: "a@b.com", password: "123456" },
   auth: false,
 });
-await check("register email numérico", 400, "POST", "/auth/register", {
+await check("register numeric email", 400, "POST", "/auth/register", {
   body: { name: "Ab", email: 5, password: "123456" },
   auth: false,
 });
-await check("register password objeto", 400, "POST", "/auth/register", {
+await check("register object password", 400, "POST", "/auth/register", {
   body: { name: "Ab", email: "a@b.com", password: { x: 1 } },
   auth: false,
 });
-await check("register sem corpo", 400, "POST", "/auth/register", {
+await check("register without body", 400, "POST", "/auth/register", {
   auth: false,
 });
-await check("register JSON malformado", 400, "POST", "/auth/register", {
+await check("register malformed JSON", 400, "POST", "/auth/register", {
   raw: '{"name":',
   headers: json,
   auth: false,
 });
-await check("register corpo é array", 400, "POST", "/auth/register", {
+await check("register body is an array", 400, "POST", "/auth/register", {
   body: [],
   auth: false,
 });
-await check("register email inválido", 400, "POST", "/auth/register", {
+await check("register invalid email", 400, "POST", "/auth/register", {
   body: { name: "Ab", email: "abc", password: "123456" },
   auth: false,
 });
-await check("register palavra-passe curta", 400, "POST", "/auth/register", {
+await check("register short password", 400, "POST", "/auth/register", {
   body: { name: "Ab", email: "a@b.com", password: "123" },
   auth: false,
 });
-await check("register nome só espaços", 400, "POST", "/auth/register", {
+await check("register name with only spaces", 400, "POST", "/auth/register", {
   body: { name: "   ", email: "a@b.com", password: "123456" },
   auth: false,
 });
-await check("login email numérico", 400, "POST", "/auth/login", {
+await check("login numeric email", 400, "POST", "/auth/login", {
   body: { email: 5, password: "x" },
   auth: false,
 });
-await check("login sem corpo", 400, "POST", "/auth/login", { auth: false });
-await check("login password array", 400, "POST", "/auth/login", {
+await check("login without body", 400, "POST", "/auth/login", { auth: false });
+await check("login array password", 400, "POST", "/auth/login", {
   body: { email: "a@b.com", password: ["x"] },
   auth: false,
 });
-await check("login credenciais erradas", 401, "POST", "/auth/login", {
-  body: { email, password: "errada1" },
+await check("login wrong credentials", 401, "POST", "/auth/login", {
+  body: { email, password: "wrong1" },
   auth: false,
 });
-await check("rota protegida sem token", 401, "GET", "/projects", {
+await check("protected route without token", 401, "GET", "/projects", {
   auth: false,
 });
 
-// ---- Projetos
-await check("projeto name numérico", 400, "POST", "/projects", {
+// ---- Projects
+await check("project numeric name", 400, "POST", "/projects", {
   body: { name: 123 },
 });
-await check("projeto name array", 400, "POST", "/projects", {
+await check("project array name", 400, "POST", "/projects", {
   body: { name: ["a"] },
 });
-await check("projeto sem corpo", 400, "POST", "/projects", {});
-await check("projeto name vazio", 400, "POST", "/projects", {
+await check("project without body", 400, "POST", "/projects", {});
+await check("project empty name", 400, "POST", "/projects", {
   body: { name: "" },
 });
-await check("projeto name >100", 400, "POST", "/projects", {
+await check("project name over 100 characters", 400, "POST", "/projects", {
   body: { name: "x".repeat(101) },
 });
 for (const id of ["abc", "12abc", "99999999999", "-1", "0", "1.5", "1e3"])
-  await check(`DELETE projeto id=${id}`, 400, "DELETE", `/projects/${id}`);
+  await check(`DELETE project id=${id}`, 400, "DELETE", `/projects/${id}`);
 await check(
-  "DELETE projeto inexistente (id válido)",
+  "DELETE non-existent project (valid id)",
   404,
   "DELETE",
   "/projects/987654",
 );
 
-// ---- Tarefas: identificadores e filtros
+// ---- Tasks: identifiers and filters
 for (const id of ["abc", "99999999999", "0"])
-  await check(
-    `GET tarefas projectId=${id}`,
-    400,
-    "GET",
-    `/projects/${id}/tasks`,
-  );
+  await check(`GET tasks projectId=${id}`, 400, "GET", `/projects/${id}/tasks`);
 await check(
-  "GET tarefas projeto inexistente",
+  "GET tasks of non-existent project",
   404,
   "GET",
   "/projects/987654/tasks",
 );
 await check(
-  "filtro status inválido",
+  "invalid status filter",
   400,
   "GET",
   `/projects/${pid}/tasks?status=banana`,
 );
 await check(
-  "filtro status repetido",
+  "repeated status filter",
   400,
   "GET",
   `/projects/${pid}/tasks?status=todo&status=done`,
 );
 await check(
-  "filtro search repetido",
+  "repeated search filter",
   400,
   "GET",
   `/projects/${pid}/tasks?search=a&search=b`,
 );
 await check(
-  "filtro priority inválido",
+  "invalid priority filter",
   400,
   "GET",
   `/projects/${pid}/tasks?priority=x`,
 );
 await check(
-  "filtros válidos combinados",
+  "valid combined filters",
   200,
   "GET",
   `/projects/${pid}/tasks?status=todo&priority=high&search=t`,
 );
 
-// ---- Tarefas: corpo
+// ---- Tasks: request body
 const T = `/projects/${pid}/tasks`;
-await check("tarefa title numérico", 400, "POST", T, { body: { title: 123 } });
-await check("tarefa sem corpo", 400, "POST", T, {});
-await check("tarefa sem title", 400, "POST", T, { body: { description: "x" } });
-await check("tarefa title >150", 400, "POST", T, {
+await check("task numeric title", 400, "POST", T, { body: { title: 123 } });
+await check("task without body", 400, "POST", T, {});
+await check("task without title", 400, "POST", T, {
+  body: { description: "x" },
+});
+await check("task title over 150 characters", 400, "POST", T, {
   body: { title: "x".repeat(151) },
 });
-await check("tarefa description numérica", 400, "POST", T, {
+await check("task numeric description", 400, "POST", T, {
   body: { title: "a", description: 5 },
 });
-await check("tarefa status numérico", 400, "POST", T, {
+await check("task numeric status", 400, "POST", T, {
   body: { title: "a", status: 1 },
 });
-await check("tarefa status inválido", 400, "POST", T, {
+await check("task invalid status", 400, "POST", T, {
   body: { title: "a", status: "banana" },
 });
-await check("tarefa priority objeto", 400, "POST", T, {
+await check("task object priority", 400, "POST", T, {
   body: { title: "a", priority: {} },
 });
-await check("tarefa deadline numérico", 400, "POST", T, {
+await check("task numeric deadline", 400, "POST", T, {
   body: { title: "a", deadline: 20261201 },
 });
-await check("tarefa deadline texto", 400, "POST", T, {
+await check("task text deadline", 400, "POST", T, {
   body: { title: "a", deadline: "abc" },
 });
-await check("tarefa deadline 2026-02-30", 400, "POST", T, {
+await check("task deadline 2026-02-30", 400, "POST", T, {
   body: { title: "a", deadline: "2026-02-30" },
 });
-await check("tarefa deadline mês 13", 400, "POST", T, {
+await check("task deadline month 13", 400, "POST", T, {
   body: { title: "a", deadline: "2026-13-01" },
 });
 await check(
-  "tarefa projeto de outro/inexistente",
+  "task in another user's or non-existent project",
   404,
   "POST",
   "/projects/987654/tasks",
   { body: { title: "a" } },
 );
-await check("tarefa mínima válida", 201, "POST", T, {
-  body: { title: "só título" },
+await check("valid minimal task", 201, "POST", T, {
+  body: { title: "only a title" },
 });
-await check("tarefa com deadline null", 201, "POST", T, {
-  body: { title: "sem data", deadline: null, description: "" },
+await check("task with null deadline", 201, "POST", T, {
+  body: { title: "no date", deadline: null, description: "" },
 });
 
-// ---- Atualizar / apagar tarefas
+// ---- Update / delete tasks
 for (const id of ["abc", "99999999999", "0"])
-  await check(`PUT tarefa id=${id}`, 400, "PUT", `/tasks/${id}`, {
+  await check(`PUT task id=${id}`, 400, "PUT", `/tasks/${id}`, {
     body: { status: "done" },
   });
-await check("PUT sem corpo", 400, "PUT", `/tasks/${tid}`, {});
-await check("PUT corpo vazio {}", 400, "PUT", `/tasks/${tid}`, { body: {} });
-await check("PUT title numérico", 400, "PUT", `/tasks/${tid}`, {
+await check("PUT without body", 400, "PUT", `/tasks/${tid}`, {});
+await check("PUT empty body {}", 400, "PUT", `/tasks/${tid}`, { body: {} });
+await check("PUT numeric title", 400, "PUT", `/tasks/${tid}`, {
   body: { title: 5 },
 });
-await check("PUT title vazio", 400, "PUT", `/tasks/${tid}`, {
+await check("PUT empty title", 400, "PUT", `/tasks/${tid}`, {
   body: { title: "  " },
 });
-await check("PUT status inválido", 400, "PUT", `/tasks/${tid}`, {
+await check("PUT invalid status", 400, "PUT", `/tasks/${tid}`, {
   body: { status: "banana" },
 });
-await check("PUT deadline inválido", 400, "PUT", `/tasks/${tid}`, {
+await check("PUT invalid deadline", 400, "PUT", `/tasks/${tid}`, {
   body: { deadline: "2026-02-30" },
 });
-await check("PUT description numérica", 400, "PUT", `/tasks/${tid}`, {
+await check("PUT numeric description", 400, "PUT", `/tasks/${tid}`, {
   body: { description: 7 },
 });
-await check("PUT tarefa inexistente (id válido)", 404, "PUT", "/tasks/987654", {
+await check("PUT non-existent task (valid id)", 404, "PUT", "/tasks/987654", {
   body: { status: "done" },
 });
-await check("PUT só estado", 200, "PUT", `/tasks/${tid}`, {
+await check("PUT status only", 200, "PUT", `/tasks/${tid}`, {
   body: { status: "in_progress" },
 });
-r = await check("PUT limpar descrição e data", 200, "PUT", `/tasks/${tid}`, {
+r = await check("PUT clear description and date", 200, "PUT", `/tasks/${tid}`, {
   body: { description: "", deadline: null },
 });
 const cleared =
@@ -262,32 +259,32 @@ const cleared =
   r.data.task.description === null &&
   r.data.task.deadline === null;
 results.push({
-  name: "PUT limpou descrição e data (NULL)",
+  name: "PUT cleared description and date (NULL)",
   expected: "NULL",
-  got: cleared ? "NULL" : "não limpou",
+  got: cleared ? "NULL" : "not cleared",
   ok: !!cleared,
 });
-await check("PUT todos os campos", 200, "PUT", `/tasks/${tid}`, {
+await check("PUT all fields", 200, "PUT", `/tasks/${tid}`, {
   body: {
-    title: "novo",
-    description: "nova",
+    title: "new title",
+    description: "new description",
     status: "done",
     priority: "low",
     deadline: "2026-12-24",
   },
 });
-await check("DELETE tarefa id=abc", 400, "DELETE", "/tasks/abc");
-await check("DELETE tarefa inexistente", 404, "DELETE", "/tasks/987654");
-await check("DELETE tarefa válida", 200, "DELETE", `/tasks/${tid}`);
-await check("rota desconhecida", 404, "GET", "/nao-existe", { auth: false });
+await check("DELETE task id=abc", 400, "DELETE", "/tasks/abc");
+await check("DELETE non-existent task", 404, "DELETE", "/tasks/987654");
+await check("DELETE valid task", 200, "DELETE", `/tasks/${tid}`);
+await check("unknown route", 404, "GET", "/does-not-exist", { auth: false });
 
-// ---- Resumo
+// ---- Summary
 const bad = results.filter((x) => !x.ok);
 for (const x of results)
   console.log(
-    `${x.ok ? "OK  " : "FAIL"} ${String(x.got).padEnd(10)} (esperado ${x.expected}) ${x.name}${x.ok ? "" : "  → " + (x.msg ?? "")}`,
+    `${x.ok ? "OK  " : "FAIL"} ${String(x.got).padEnd(10)} (expected ${x.expected}) ${x.name}${x.ok ? "" : "  → " + (x.msg ?? "")}`,
   );
 console.log(
-  `\n${results.length - bad.length}/${results.length} testes passaram; erros 500: ${results.filter((x) => x.got === 500).length}`,
+  `\n${results.length - bad.length}/${results.length} tests passed; 500 errors: ${results.filter((x) => x.got === 500).length}`,
 );
 process.exit(bad.length ? 1 : 0);

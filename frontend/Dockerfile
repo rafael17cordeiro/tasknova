@@ -1,4 +1,4 @@
-# Fase 1: compilar a aplicação
+# Stage 1: build the application
 FROM node:22-alpine AS build
 
 WORKDIR /app
@@ -11,7 +11,7 @@ COPY . .
 
 RUN npm run build
 
-# Fase 2: servir os ficheiros estáticos com Nginx
+# Stage 2: serve the static files with Nginx
 FROM nginx:alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
