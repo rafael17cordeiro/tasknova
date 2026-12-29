@@ -1,5 +1,5 @@
-# Só para desenvolvimento local: expõe a base de dados apenas no próprio computador.
-# Uso: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
+# Development only: publishes the database on this computer only (127.0.0.1).
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
 services:
   db:
     ports:

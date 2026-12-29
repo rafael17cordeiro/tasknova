@@ -1,4 +1,4 @@
--- TaskNova: esquema relacional
+-- TaskNova: relational schema
 
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
@@ -28,6 +28,6 @@ CREATE TABLE IF NOT EXISTS tasks (
   created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
--- Índices para acelerar as consultas mais frequentes
+-- Indexes to speed up the most frequent queries
 CREATE INDEX IF NOT EXISTS idx_projects_user_id ON projects(user_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_project_id ON tasks(project_id);

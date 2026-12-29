@@ -1,7 +1,7 @@
-# Dependências
+# Dependencies
 node_modules/
 
-# Variáveis de ambiente (segredos)
+# Environment variables (secrets)
 .env
 .env.*
 !.env.example
@@ -14,7 +14,7 @@ build/
 *.log
 npm-debug.log*
 
-# Sistema operativo e editores
+# Operating system and editors
 .DS_Store
 Thumbs.db
 .vscode/

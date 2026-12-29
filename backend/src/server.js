@@ -37,12 +37,12 @@ app.get("/api/health/db", async (req, res) => {
   }
 });
 
-// Rota desconhecida: 404 em JSON
+// Unknown route: 404 as JSON
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
 
-// Tratamento central de erros: JSON malformado -> 400; o resto -> 500
+// Central error handling: malformed JSON -> 400; everything else -> 500
 app.use((err, req, res, next) => {
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ message: "Malformed JSON body" });

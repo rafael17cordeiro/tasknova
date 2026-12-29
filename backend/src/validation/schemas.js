@@ -3,10 +3,10 @@ import { z } from "zod";
 export const STATUSES = ["backlog", "todo", "in_progress", "done"];
 export const PRIORITIES = ["low", "medium", "high"];
 
-// Maior valor que uma coluna INTEGER do PostgreSQL aceita
+// Largest value that a PostgreSQL INTEGER column accepts
 const PG_INT_MAX = 2147483647;
 
-// Mensagem de erro de tipo: "em falta" se o campo não veio, "tem de ser ..." se veio com outro tipo
+// Type error message: "is required" if the field is missing, "must be ..." if it has another type
 const typeError =
   (label, expected = "text") =>
   (issue) =>
@@ -14,7 +14,7 @@ const typeError =
       ? `${label} is required`
       : `${label} must be ${expected}`;
 
-// Texto obrigatório, sem espaços nas pontas, com limites de tamanho
+// Required text, trimmed, with length limits
 const requiredText = (label, max, min = 1) =>
   z
     .string({ error: typeError(label) })
@@ -27,7 +27,7 @@ const requiredText = (label, max, min = 1) =>
     )
     .max(max, `${label} must have at most ${max} characters`);
 
-// Identificador numérico vindo do URL: só dígitos, entre 1 e o máximo do INTEGER
+// Numeric identifier from the URL: digits only, between 1 and the INTEGER maximum
 const id = (label) =>
   z
     .string({ error: typeError(label, "a number") })
@@ -41,7 +41,7 @@ const id = (label) =>
         .max(PG_INT_MAX, `${label} is out of range`),
     );
 
-// Data no formato AAAA-MM-DD; "" e null significam "sem data"
+// Date in the format YYYY-MM-DD; "" and null mean "no date"
 const dateOrNull = z
   .union([
     z.literal("").transform(() => null),
@@ -49,7 +49,7 @@ const dateOrNull = z
   ])
   .nullable();
 
-// Descrição opcional; "" e null significam "sem descrição"
+// Optional description; "" and null mean "no description"
 const textOrNull = (label, max) =>
   z
     .string({ error: typeError(label) })
@@ -58,11 +58,11 @@ const textOrNull = (label, max) =>
     .transform((v) => (v === "" ? null : v))
     .nullable();
 
-// Filtro opcional da query string: "" conta como "sem filtro"
+// Optional query string filter: "" counts as "no filter"
 const optionalFilter = (schema) =>
   z.preprocess((v) => (v === "" ? undefined : v), schema.optional());
 
-// ---------- Autenticação ----------
+// ---------- Authentication ----------
 export const registerSchema = z.object({
   name: requiredText("Name", 100, 2),
   email: z
@@ -71,7 +71,7 @@ export const registerSchema = z.object({
     .toLowerCase()
     .max(255, "Email must have at most 255 characters")
     .pipe(z.email("Invalid email format")),
-  // bcrypt só usa os primeiros 72 bytes, por isso limitamos o tamanho
+  // bcrypt only uses the first 72 bytes, so we limit the length
   password: z
     .string({ error: typeError("Password") })
     .min(6, "Password must have at least 6 characters")
@@ -91,16 +91,16 @@ export const loginSchema = z.object({
     .max(72),
 });
 
-// ---------- Identificadores no URL ----------
+// ---------- Identifiers in the URL ----------
 export const idParams = z.object({ id: id("Id") });
 export const projectIdParams = z.object({ projectId: id("Project id") });
 
-// ---------- Projetos ----------
+// ---------- Projects ----------
 export const createProjectSchema = z.object({
   name: requiredText("Project name", 100),
 });
 
-// ---------- Tarefas ----------
+// ---------- Tasks ----------
 export const taskFiltersSchema = z.object({
   status: optionalFilter(z.enum(STATUSES, { error: "Invalid status filter" })),
   priority: optionalFilter(

@@ -15,7 +15,7 @@ export const getProjects = async (req, res) => {
 
 export const createProject = async (req, res) => {
   try {
-    // O nome já foi validado (texto, 1 a 100 caracteres) e limpo de espaços
+    // The name was already validated (text, 1 to 100 characters) and trimmed
     const { name } = req.validated.body;
 
     const result = await pool.query(
@@ -31,10 +31,10 @@ export const createProject = async (req, res) => {
 
 export const deleteProject = async (req, res) => {
   try {
-    // O id já foi validado e convertido para número inteiro positivo
+    // The id was already validated and converted to a positive integer
     const { id: projectId } = req.validated.params;
 
-    // O filtro por user_id garante que só se apaga um projeto próprio
+    // Filtering by user_id ensures that users can only delete their own projects
     const result = await pool.query(
       "DELETE FROM projects WHERE id = $1 AND user_id = $2 RETURNING id",
       [projectId, req.userId],

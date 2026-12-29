@@ -1,6 +1,6 @@
 import pool from "../config/db.js";
 
-// Confirma que o projeto existe e pertence ao utilizador
+// Confirms that the project exists and belongs to the user
 const projectBelongsToUser = async (projectId, userId) => {
   const result = await pool.query(
     "SELECT id FROM projects WHERE id = $1 AND user_id = $2",
@@ -11,7 +11,7 @@ const projectBelongsToUser = async (projectId, userId) => {
 
 export const getTasks = async (req, res) => {
   try {
-    // Id e filtros já validados pelo middleware (tipos, valores permitidos e limites)
+    // Id and filters already validated by the middleware (types, allowed values and limits)
     const { projectId } = req.validated.params;
     const { status, priority, search } = req.validated.query;
 
@@ -19,7 +19,7 @@ export const getTasks = async (req, res) => {
       return res.status(404).json({ message: "Project not found" });
     }
 
-    // Constrói a consulta dinamicamente, mas sempre com parâmetros ($1, $2...)
+    // Builds the query dynamically, but always with parameters ($1, $2...)
     let query = `SELECT id, project_id, title, description, status, priority, deadline, created_at
                  FROM tasks WHERE project_id = $1`;
     const params = [projectId];
@@ -50,7 +50,7 @@ export const getTasks = async (req, res) => {
 export const createTask = async (req, res) => {
   try {
     const { projectId } = req.validated.params;
-    // status e priority já têm valor por omissão no esquema ('todo' e 'medium')
+    // status and priority already have default values in the schema ('todo' and 'medium')
     const { title, description, status, priority, deadline } =
       req.validated.body;
 
@@ -84,13 +84,13 @@ export const updateTask = async (req, res) => {
     const { title, description, status, priority, deadline } =
       req.validated.body;
 
-    // undefined = campo não enviado (manter valor atual)
-    // null      = campo enviado vazio (limpar o valor)
+    // undefined = field not sent (keep the current value)
+    // null      = field sent empty (clear the value)
     const descriptionSent = description !== undefined;
     const deadlineSent = deadline !== undefined;
 
-    // COALESCE mantém o valor atual quando o campo não é enviado.
-    // O JOIN com projects garante que a tarefa pertence ao utilizador.
+    // COALESCE keeps the current value when the field is not sent.
+    // The JOIN with projects ensures that the task belongs to the user.
     const result = await pool.query(
       `UPDATE tasks t
        SET title = COALESCE($1, t.title),

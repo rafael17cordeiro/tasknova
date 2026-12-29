@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import pool from "../config/db.js";
 
-// Gera um token JWT com o id do utilizador
+// Generates a JWT with the user id
 const generateToken = (userId) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN,
@@ -11,11 +11,11 @@ const generateToken = (userId) => {
 
 export const register = async (req, res) => {
   try {
-    // Dados já validados e normalizados pelo middleware (Zod):
-    // nome sem espaços nas pontas, email em minúsculas e com formato correto
+    // Data already validated and normalized by the middleware (Zod):
+    // name without surrounding spaces, lowercase email with a valid format
     const { name, email, password } = req.validated.body;
 
-    // Verificar se o email já existe
+    // Check whether the email already exists
     const existing = await pool.query("SELECT id FROM users WHERE email = $1", [
       email,
     ]);
@@ -23,10 +23,10 @@ export const register = async (req, res) => {
       return res.status(400).json({ message: "Email already registered" });
     }
 
-    // Fazer o hash da palavra-passe (10 = custo computacional)
+    // Hash the password (10 = computational cost)
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // Guardar o utilizador (consulta parametrizada: previne SQL injection)
+    // Save the user (parameterized query: prevents SQL injection)
     const result = await pool.query(
       "INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email",
       [name, email, passwordHash],
@@ -49,7 +49,7 @@ export const login = async (req, res) => {
       [email],
     );
 
-    // Mensagem genérica: não revela se foi o email ou a palavra-passe que falhou
+    // Generic message: does not reveal whether the email or the password was wrong
     if (result.rows.length === 0) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
@@ -70,7 +70,7 @@ export const login = async (req, res) => {
   }
 };
 
-// Devolve os dados do utilizador autenticado
+// Returns the authenticated user's data
 export const getMe = async (req, res) => {
   try {
     const result = await pool.query(
