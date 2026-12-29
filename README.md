@@ -36,12 +36,12 @@ Software engineering students, IT professionals, project teams, and individual u
 
 ## 6. Technology Stack
 
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend** | React (Vite), Tailwind CSS, React Router DOM, Axios, Sonner (toast notifications), Lucide React (icons) |
-| **Backend** | Node.js, Express.js, `pg` (PostgreSQL client), `bcryptjs`, `jsonwebtoken`, `cors`, `dotenv` |
-| **Database** | PostgreSQL |
-| **DevOps and tools** | Docker, Docker Compose, Git, GitHub (repository and Project board), Postman (API testing) |
+| Layer                | Technology                                                                                              |
+| :------------------- | :------------------------------------------------------------------------------------------------------ |
+| **Frontend**         | React (Vite), Tailwind CSS, React Router DOM, Axios, Sonner (toast notifications), Lucide React (icons) |
+| **Backend**          | Node.js, Express.js, `pg` (PostgreSQL client), `bcryptjs`, `jsonwebtoken`, `cors`, `dotenv`             |
+| **Database**         | PostgreSQL                                                                                              |
+| **DevOps and tools** | Docker, Docker Compose, Git, GitHub (repository and Project board), Postman (API testing)               |
 
 ## 7. System Architecture
 
@@ -54,26 +54,26 @@ flowchart LR
     B -->|SQL via pg :5432| D[(PostgreSQL)]
 ```
 
-| Aspect | Description |
-| :--- | :--- |
-| **Frontend** | React SPA built with Vite and styled with Tailwind CSS. React Router handles the pages (`/login`, `/register`, `/`). The compiled static files are served by Nginx, which falls back to `index.html` so deep links work. |
-| **Backend** | Express REST API organized in `routes/`, `controllers/`, `middleware/` and `config/`. Controllers hold the business logic and use parameterized SQL queries. |
-| **Database** | PostgreSQL 16 with three related tables (see section 8). The schema is created automatically on first start through `docker-entrypoint-initdb.d`. |
-| **Communication** | The browser calls the API directly over HTTP using JSON. CORS is enabled on the backend. |
+| Aspect             | Description                                                                                                                                                                                                                                                           |
+| :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Frontend**       | React SPA built with Vite and styled with Tailwind CSS. React Router handles the pages (`/login`, `/register`, `/`). The compiled static files are served by Nginx, which falls back to `index.html` so deep links work.                                              |
+| **Backend**        | Express REST API organized in `routes/`, `controllers/`, `middleware/` and `config/`. Controllers hold the business logic and use parameterized SQL queries.                                                                                                          |
+| **Database**       | PostgreSQL 16 with three related tables (see section 8). The schema is created automatically on first start through `docker-entrypoint-initdb.d`.                                                                                                                     |
+| **Communication**  | The browser calls the API directly over HTTP using JSON. CORS is enabled on the backend.                                                                                                                                                                              |
 | **Authentication** | Passwords are hashed with `bcryptjs`. On login the server issues a signed JWT (7 days). The frontend stores it in `localStorage` and an Axios interceptor sends it in the `Authorization: Bearer` header. A `protect` middleware validates it on every private route. |
-| **Authorization** | Every project and task query is filtered by the authenticated user, so users can only access their own data. |
-| **Deployment** | Docker Compose runs three containers (`db`, `backend`, `frontend`). The database uses a named volume for persistence and a health check; the backend starts only after the database is healthy. |
+| **Authorization**  | Every project and task query is filtered by the authenticated user, so users can only access their own data.                                                                                                                                                          |
+| **Deployment**     | Docker Compose runs three containers (`db`, `backend`, `frontend`). The database uses a named volume for persistence and a health check; the backend starts only after the database is healthy.                                                                       |
 
 ### Main modules
 
-| Module | Responsibility |
-| :--- | :--- |
-| `AuthContext` / `useAuth` | Shares the logged-in user and the login, register and logout functions |
-| `ProtectedRoute` | Redirects unauthenticated users to `/login` |
-| `Sidebar` | Lists, creates, selects and deletes projects |
-| `TaskBoard` | Toolbar (search and filters) and task list with create, edit, status change and delete |
-| `Modal` family | Custom modals (`Modal`, `ConfirmModal`, `CreateProjectModal`, `TaskModal`) |
-| `authController`, `projectController`, `taskController` | Backend business logic |
+| Module                                                  | Responsibility                                                                         |
+| :------------------------------------------------------ | :------------------------------------------------------------------------------------- |
+| `AuthContext` / `useAuth`                               | Shares the logged-in user and the login, register and logout functions                 |
+| `ProtectedRoute`                                        | Redirects unauthenticated users to `/login`                                            |
+| `Sidebar`                                               | Lists, creates, selects and deletes projects                                           |
+| `TaskBoard`                                             | Toolbar (search and filters) and task list with create, edit, status change and delete |
+| `Modal` family                                          | Custom modals (`Modal`, `ConfirmModal`, `CreateProjectModal`, `TaskModal`)             |
+| `authController`, `projectController`, `taskController` | Backend business logic                                                                 |
 
 ## 8. Data Model
 
@@ -109,28 +109,30 @@ erDiagram
     }
 ```
 
-| Entity | Key fields |
-| :--- | :--- |
-| `users` | `id`, `name`, `email` (unique), `password_hash`, `created_at` |
-| `projects` | `id`, `user_id` (FK), `name`, `created_at` |
-| `tasks` | `id`, `project_id` (FK), `title`, `description`, `status` (`backlog`, `todo`, `in_progress`, `done`), `priority` (`low`, `medium`, `high`), `deadline`, `created_at` |
+| Entity     | Key fields                                                                                                                                                           |
+| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`    | `id`, `name`, `email` (unique), `password_hash`, `created_at`                                                                                                        |
+| `projects` | `id`, `user_id` (FK), `name`, `created_at`                                                                                                                           |
+| `tasks`    | `id`, `project_id` (FK), `title`, `description`, `status` (`backlog`, `todo`, `in_progress`, `done`), `priority` (`low`, `medium`, `high`), `deadline`, `created_at` |
 
 ## 9. API Scope
 
-All endpoints are prefixed with `/api`. Every endpoint except register and login requires the header `Authorization: Bearer <token>`.
+All endpoints are prefixed with `/api`. Every endpoint except register, login and the health checks requires the header `Authorization: Bearer <token>`.
 
-| Method | Endpoint | Description | Auth |
-| :--- | :--- | :--- | :--- |
-| POST | `/auth/register` | Register a new user | No |
-| POST | `/auth/login` | Log in and receive a JWT | No |
-| GET | `/auth/me` | Get the authenticated user | Yes |
-| GET | `/projects` | List the user's projects | Yes |
-| POST | `/projects` | Create a project | Yes |
-| DELETE | `/projects/:id` | Delete a project and its tasks | Yes |
-| GET | `/projects/:projectId/tasks` | List tasks of a project (filters: `status`, `priority`, `search`) | Yes |
-| POST | `/projects/:projectId/tasks` | Create a task in a project | Yes |
-| PUT | `/tasks/:id` | Update a task (partial update) | Yes |
-| DELETE | `/tasks/:id` | Delete a task | Yes |
+| Method | Endpoint                     | Description                                                       | Auth |
+| :----- | :--------------------------- | :---------------------------------------------------------------- | :--- |
+| GET    | `/health`                    | Liveness check: confirms the API process is running               | No   |
+| GET    | `/health/db`                 | Readiness check: confirms the API can query the database          | No   |
+| POST   | `/auth/register`             | Register a new user                                               | No   |
+| POST   | `/auth/login`                | Log in and receive a JWT                                          | No   |
+| GET    | `/auth/me`                   | Get the authenticated user                                        | Yes  |
+| GET    | `/projects`                  | List the user's projects                                          | Yes  |
+| POST   | `/projects`                  | Create a project                                                  | Yes  |
+| DELETE | `/projects/:id`              | Delete a project and its tasks                                    | Yes  |
+| GET    | `/projects/:projectId/tasks` | List tasks of a project (filters: `status`, `priority`, `search`) | Yes  |
+| POST   | `/projects/:projectId/tasks` | Create a task in a project                                        | Yes  |
+| PUT    | `/tasks/:id`                 | Update a task (partial update)                                    | Yes  |
+| DELETE | `/tasks/:id`                 | Delete a task                                                     | Yes  |
 
 A Postman collection with example requests is available in [`docs/TaskNova.postman_collection.json`](docs/TaskNova.postman_collection.json).
 
@@ -143,12 +145,12 @@ A Postman collection with example requests is available in [`docs/TaskNova.postm
 
 ### Milestones
 
-| Milestone | Tag | Scope |
-| :--- | :--- | :--- |
-| M1: Initialization | `C0` | Concept, requirements, technology stack, repository and Kanban board |
-| M2: Backend | `M2` | Express server, PostgreSQL in Docker, relational schema, JWT authentication, REST endpoints for projects and tasks, Postman collection |
-| M3: Frontend | `M3` | React SPA with Tailwind theme, login/register, sidebar, task board, custom modals, validation and toast feedback |
-| M4: DevOps and documentation | `M4` | Dockerfiles, Docker Compose, clean-clone test and final documentation |
+| Milestone                    | Tag  | Scope                                                                                                                                  |
+| :--------------------------- | :--- | :------------------------------------------------------------------------------------------------------------------------------------- |
+| M1: Initialization           | `C0` | Concept, requirements, technology stack, repository and Kanban board                                                                   |
+| M2: Backend                  | `M2` | Express server, PostgreSQL in Docker, relational schema, JWT authentication, REST endpoints for projects and tasks, Postman collection |
+| M3: Frontend                 | `M3` | React SPA with Tailwind theme, login/register, sidebar, task board, custom modals, validation and toast feedback                       |
+| M4: DevOps and documentation | `M4` | Dockerfiles, Docker Compose, clean-clone test and final documentation                                                                  |
 
 ### Branch strategy
 
@@ -170,20 +172,20 @@ The frontend was tested manually in the browser, following each core functionali
 
 ### Example test cases
 
-| # | Test case | Expected result | Result |
-| :--- | :--- | :--- | :--- |
-| 1 | Register with a new email | `201`, user and token returned | Passed |
-| 2 | Register with an existing email | `400`, `Email already registered` | Passed |
-| 3 | Login with wrong password | `401`, `Invalid credentials` | Passed |
-| 4 | `GET /auth/me` without token | `401`, `Not authorized: token missing` | Passed |
-| 5 | Create a project with an empty name | `400`, name required | Passed |
-| 6 | Delete a project that does not exist | `404`, `Project not found` | Passed |
-| 7 | Update a task with an invalid status | `400`, `Invalid status` | Passed |
-| 8 | Filter tasks by `priority=high` | Only high-priority tasks returned | Passed |
-| 9 | Submit the login form with empty fields | Validation messages, no request sent | Passed |
-| 10 | Delete a project that has tasks | Project and its tasks removed (`ON DELETE CASCADE`) | Passed |
-| 11 | Reload the page while logged in | Session is kept | Passed |
-| 12 | Clone the repository and run `docker compose up --build` | Application works at `http://localhost:8080` | Passed |
+| #   | Test case                                                | Expected result                                     | Result |
+| :-- | :------------------------------------------------------- | :-------------------------------------------------- | :----- |
+| 1   | Register with a new email                                | `201`, user and token returned                      | Passed |
+| 2   | Register with an existing email                          | `400`, `Email already registered`                   | Passed |
+| 3   | Login with wrong password                                | `401`, `Invalid credentials`                        | Passed |
+| 4   | `GET /auth/me` without token                             | `401`, `Not authorized: token missing`              | Passed |
+| 5   | Create a project with an empty name                      | `400`, name required                                | Passed |
+| 6   | Delete a project that does not exist                     | `404`, `Project not found`                          | Passed |
+| 7   | Update a task with an invalid status                     | `400`, `Invalid status`                             | Passed |
+| 8   | Filter tasks by `priority=high`                          | Only high-priority tasks returned                   | Passed |
+| 9   | Submit the login form with empty fields                  | Validation messages, no request sent                | Passed |
+| 10  | Delete a project that has tasks                          | Project and its tasks removed (`ON DELETE CASCADE`) | Passed |
+| 11  | Reload the page while logged in                          | Session is kept                                     | Passed |
+| 12  | Clone the repository and run `docker compose up --build` | Application works at `http://localhost:8080`        | Passed |
 
 ### Limitations of the testing
 
@@ -193,11 +195,11 @@ No automated unit or integration tests were written. Adding them (for example Je
 
 ### Requirements
 
-| Tool | Purpose | Required |
-| :--- | :--- | :--- |
-| [Git](https://git-scm.com/) | Clone the repository | Yes |
-| [Docker Desktop](https://www.docker.com/products/docker-desktop/) (includes Docker Compose) | Run the whole application | Yes |
-| [Node.js](https://nodejs.org/) 18 or later | Only for the development setup without Docker | No |
+| Tool                                                                                        | Purpose                                       | Required |
+| :------------------------------------------------------------------------------------------ | :-------------------------------------------- | :------- |
+| [Git](https://git-scm.com/)                                                                 | Clone the repository                          | Yes      |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) (includes Docker Compose) | Run the whole application                     | Yes      |
+| [Node.js](https://nodejs.org/) 22 LTS (minimum 20.19)                                       | Only for the development setup without Docker | No       |
 
 ### Option A: run everything with Docker (recommended)
 
@@ -226,10 +228,10 @@ Copy-Item .env.example .env
 
 Open `.env` and replace the placeholder values:
 
-| Variable | What to put |
-| :--- | :--- |
+| Variable            | What to put                        |
+| :------------------ | :--------------------------------- |
 | `POSTGRES_PASSWORD` | Any password (replace `change_me`) |
-| `JWT_SECRET` | A long random string (see below) |
+| `JWT_SECRET`        | A long random string (see below)   |
 
 To generate a random `JWT_SECRET`:
 
@@ -254,11 +256,11 @@ tasknova-backend | Database connection established successfully
 
 **5. Open the application**
 
-| Service | URL |
-| :--- | :--- |
-| Application (frontend) | http://localhost:8080 |
-| REST API | http://localhost:3000/api |
-| Health check | http://localhost:3000/api/health |
+| Service                | URL                              |
+| :--------------------- | :------------------------------- |
+| Application (frontend) | http://localhost:8080            |
+| REST API               | http://localhost:3000/api        |
+| Health check           | http://localhost:3000/api/health |
 
 Create an account on the registration page and start using it. No data is preloaded.
 
@@ -280,14 +282,14 @@ To run in the background, use `docker compose up -d --build`.
 
 Root `.env` (read by Docker Compose):
 
-| Variable | Description |
-| :--- | :--- |
-| `POSTGRES_USER` | Database user |
-| `POSTGRES_PASSWORD` | Database password |
-| `POSTGRES_DB` | Database name |
-| `JWT_SECRET` | Secret used to sign tokens (long and random) |
-| `JWT_EXPIRES_IN` | Token lifetime (for example `7d`) |
-| `VITE_API_URL` | API address as seen by the browser (`http://localhost:3000/api`). It is fixed when the frontend is built |
+| Variable            | Description                                                                                              |
+| :------------------ | :------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_USER`     | Database user                                                                                            |
+| `POSTGRES_PASSWORD` | Database password                                                                                        |
+| `POSTGRES_DB`       | Database name                                                                                            |
+| `JWT_SECRET`        | Secret used to sign tokens (long and random)                                                             |
+| `JWT_EXPIRES_IN`    | Token lifetime (for example `7d`)                                                                        |
+| `VITE_API_URL`      | API address as seen by the browser (`http://localhost:3000/api`). It is fixed when the frontend is built |
 
 The database schema (`backend/sql/schema.sql`) is created automatically the first time the database starts.
 
@@ -325,15 +327,15 @@ The development frontend runs at http://localhost:5173 and the API at http://loc
 
 ### Troubleshooting
 
-| Problem | Cause | Solution |
-| :--- | :--- | :--- |
-| `failed to connect to the docker API` | Docker Desktop is not running | Open Docker Desktop and retry |
-| `The "POSTGRES_PASSWORD" variable is not set` | The root `.env` is missing or misnamed | Create `.env` next to `docker-compose.yml` (see step 3) |
-| `Database is uninitialized and superuser password is not specified` | Empty `POSTGRES_PASSWORD` | Fill it in `.env`, then run `docker compose down -v` and start again |
-| `port is already allocated` (3000, 5432 or 8080) | Another program uses the port | Stop that program, or change the left side of the port mapping in `docker-compose.yml` |
-| Registration or login fails and the browser calls the wrong address | `VITE_API_URL` is missing or was changed after the build | Fix `.env` and rebuild with `docker compose up --build` |
-| Tables are missing after editing `schema.sql` | The schema only runs on the first start | Run `docker compose down -v` and start again (this deletes the data) |
-| `password authentication failed` after changing the database password | The existing volume keeps the old password | Run `docker compose down -v` and start again |
+| Problem                                                               | Cause                                                    | Solution                                                                               |
+| :-------------------------------------------------------------------- | :------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| `failed to connect to the docker API`                                 | Docker Desktop is not running                            | Open Docker Desktop and retry                                                          |
+| `The "POSTGRES_PASSWORD" variable is not set`                         | The root `.env` is missing or misnamed                   | Create `.env` next to `docker-compose.yml` (see step 3)                                |
+| `Database is uninitialized and superuser password is not specified`   | Empty `POSTGRES_PASSWORD`                                | Fill it in `.env`, then run `docker compose down -v` and start again                   |
+| `port is already allocated` (3000, 5432 or 8080)                      | Another program uses the port                            | Stop that program, or change the left side of the port mapping in `docker-compose.yml` |
+| Registration or login fails and the browser calls the wrong address   | `VITE_API_URL` is missing or was changed after the build | Fix `.env` and rebuild with `docker compose up --build`                                |
+| Tables are missing after editing `schema.sql`                         | The schema only runs on the first start                  | Run `docker compose down -v` and start again (this deletes the data)                   |
+| `password authentication failed` after changing the database password | The existing volume keeps the old password               | Run `docker compose down -v` and start again                                           |
 
 ### Deployment target
 
@@ -360,16 +362,16 @@ TaskNova helps individuals and small teams organize their work into projects and
 
 ### Screenshots
 
-| Login | Register |
-| :--- | :--- |
+| Login                                | Register                                   |
+| :----------------------------------- | :----------------------------------------- |
 | ![Login](docs/screenshots/login.png) | ![Register](docs/screenshots/register.png) |
 
-| Dashboard | Filters |
-| :--- | :--- |
+| Dashboard                                    | Filters                                  |
+| :------------------------------------------- | :--------------------------------------- |
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Filters](docs/screenshots/filters.png) |
 
-| Project modal | Task modal |
-| :--- | :--- |
+| Project modal                                        | Task modal                                     |
+| :--------------------------------------------------- | :--------------------------------------------- |
 | ![Project modal](docs/screenshots/project-modal.png) | ![Task modal](docs/screenshots/task-modal.png) |
 
 ### Limitations
