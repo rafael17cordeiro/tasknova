@@ -37,6 +37,23 @@ app.get("/api/health/db", async (req, res) => {
   }
 });
 
+// Rota desconhecida: 404 em JSON
+app.use((req, res) => {
+  res.status(404).json({ message: "Route not found" });
+});
+
+// Tratamento central de erros: JSON malformado -> 400; o resto -> 500
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "Malformed JSON body" });
+  }
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ message: "Request body too large" });
+  }
+  console.error("Unhandled error:", err.message);
+  res.status(500).json({ message: "Server error" });
+});
+
 app.listen(PORT, async () => {
   console.log(`Server running on port ${PORT}`);
   try {

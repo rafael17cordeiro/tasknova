@@ -1,8 +1,5 @@
 import pool from "../config/db.js";
 
-const VALID_STATUSES = ["backlog", "todo", "in_progress", "done"];
-const VALID_PRIORITIES = ["low", "medium", "high"];
-
 // Confirma que o projeto existe e pertence ao utilizador
 const projectBelongsToUser = async (projectId, userId) => {
   const result = await pool.query(
@@ -14,21 +11,12 @@ const projectBelongsToUser = async (projectId, userId) => {
 
 export const getTasks = async (req, res) => {
   try {
-    const projectId = parseInt(req.params.projectId, 10);
-    if (Number.isNaN(projectId)) {
-      return res.status(400).json({ message: "Invalid project id" });
-    }
+    // Id e filtros já validados pelo middleware (tipos, valores permitidos e limites)
+    const { projectId } = req.validated.params;
+    const { status, priority, search } = req.validated.query;
+
     if (!(await projectBelongsToUser(projectId, req.userId))) {
       return res.status(404).json({ message: "Project not found" });
-    }
-
-    const { status, priority, search } = req.query;
-
-    if (status && !VALID_STATUSES.includes(status)) {
-      return res.status(400).json({ message: "Invalid status filter" });
-    }
-    if (priority && !VALID_PRIORITIES.includes(priority)) {
-      return res.status(400).json({ message: "Invalid priority filter" });
     }
 
     // Constrói a consulta dinamicamente, mas sempre com parâmetros ($1, $2...)
@@ -44,8 +32,8 @@ export const getTasks = async (req, res) => {
       params.push(priority);
       query += ` AND priority = $${params.length}`;
     }
-    if (search && search.trim()) {
-      params.push(`%${search.trim()}%`);
+    if (search) {
+      params.push(`%${search}%`);
       query += ` AND title ILIKE $${params.length}`;
     }
 
@@ -61,35 +49,13 @@ export const getTasks = async (req, res) => {
 
 export const createTask = async (req, res) => {
   try {
-    const projectId = parseInt(req.params.projectId, 10);
-    if (Number.isNaN(projectId)) {
-      return res.status(400).json({ message: "Invalid project id" });
-    }
+    const { projectId } = req.validated.params;
+    // status e priority já têm valor por omissão no esquema ('todo' e 'medium')
+    const { title, description, status, priority, deadline } =
+      req.validated.body;
+
     if (!(await projectBelongsToUser(projectId, req.userId))) {
       return res.status(404).json({ message: "Project not found" });
-    }
-
-    const {
-      title,
-      description,
-      status = "todo",
-      priority = "medium",
-      deadline,
-    } = req.body;
-
-    if (!title || title.trim().length === 0) {
-      return res.status(400).json({ message: "Task title is required" });
-    }
-    if (title.trim().length > 150) {
-      return res
-        .status(400)
-        .json({ message: "Task title must have at most 150 characters" });
-    }
-    if (!VALID_STATUSES.includes(status)) {
-      return res.status(400).json({ message: "Invalid status" });
-    }
-    if (!VALID_PRIORITIES.includes(priority)) {
-      return res.status(400).json({ message: "Invalid priority" });
     }
 
     const result = await pool.query(
@@ -98,19 +64,15 @@ export const createTask = async (req, res) => {
        RETURNING id, project_id, title, description, status, priority, deadline, created_at`,
       [
         projectId,
-        title.trim(),
-        description || null,
+        title,
+        description ?? null,
         status,
         priority,
-        deadline || null,
+        deadline ?? null,
       ],
     );
     res.status(201).json({ task: result.rows[0] });
   } catch (error) {
-    // 22007/22008: formato de data inválido no PostgreSQL
-    if (error.code === "22007" || error.code === "22008") {
-      return res.status(400).json({ message: "Invalid deadline date" });
-    }
     console.error("CreateTask error:", error.message);
     res.status(500).json({ message: "Server error" });
   }
@@ -118,34 +80,17 @@ export const createTask = async (req, res) => {
 
 export const updateTask = async (req, res) => {
   try {
-    const taskId = parseInt(req.params.id, 10);
-    if (Number.isNaN(taskId)) {
-      return res.status(400).json({ message: "Invalid task id" });
-    }
+    const { id: taskId } = req.validated.params;
+    const { title, description, status, priority, deadline } =
+      req.validated.body;
 
-    const { title, description, status, priority, deadline } = req.body;
-
-    if (
-      title !== undefined &&
-      (title.trim().length === 0 || title.trim().length > 150)
-    ) {
-      return res
-        .status(400)
-        .json({ message: "Task title must have between 1 and 150 characters" });
-    }
-    if (status !== undefined && !VALID_STATUSES.includes(status)) {
-      return res.status(400).json({ message: "Invalid status" });
-    }
-    if (priority !== undefined && !VALID_PRIORITIES.includes(priority)) {
-      return res.status(400).json({ message: "Invalid priority" });
-    }
-
-    // O JOIN com projects garante que a tarefa pertence ao utilizador.
-    // Para description e deadline, um parâmetro booleano indica se o campo foi enviado:
-    // assim "não enviado" mantém o valor e "enviado vazio" limpa-o (NULL).
+    // undefined = campo não enviado (manter valor atual)
+    // null      = campo enviado vazio (limpar o valor)
     const descriptionSent = description !== undefined;
     const deadlineSent = deadline !== undefined;
 
+    // COALESCE mantém o valor atual quando o campo não é enviado.
+    // O JOIN com projects garante que a tarefa pertence ao utilizador.
     const result = await pool.query(
       `UPDATE tasks t
        SET title = COALESCE($1, t.title),
@@ -157,13 +102,13 @@ export const updateTask = async (req, res) => {
        WHERE t.id = $8 AND t.project_id = p.id AND p.user_id = $9
        RETURNING t.id, t.project_id, t.title, t.description, t.status, t.priority, t.deadline, t.created_at`,
       [
-        title !== undefined ? title.trim() : null,
+        title ?? null,
         descriptionSent,
-        descriptionSent && description ? description.trim() || null : null,
+        description ?? null,
         status ?? null,
         priority ?? null,
         deadlineSent,
-        deadlineSent && deadline ? deadline : null,
+        deadline ?? null,
         taskId,
         req.userId,
       ],
@@ -174,9 +119,6 @@ export const updateTask = async (req, res) => {
     }
     res.status(200).json({ task: result.rows[0] });
   } catch (error) {
-    if (error.code === "22007" || error.code === "22008") {
-      return res.status(400).json({ message: "Invalid deadline date" });
-    }
     console.error("UpdateTask error:", error.message);
     res.status(500).json({ message: "Server error" });
   }
@@ -184,10 +126,7 @@ export const updateTask = async (req, res) => {
 
 export const deleteTask = async (req, res) => {
   try {
-    const taskId = parseInt(req.params.id, 10);
-    if (Number.isNaN(taskId)) {
-      return res.status(400).json({ message: "Invalid task id" });
-    }
+    const { id: taskId } = req.validated.params;
 
     const result = await pool.query(
       `DELETE FROM tasks t
