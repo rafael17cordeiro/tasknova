@@ -1,0 +1,76 @@
+OK   201        (esperado 201) register válido
+OK   200        (esperado 200) login válido
+OK   201        (esperado 201) criar projeto válido
+OK   201        (esperado 201) criar tarefa válida
+OK   400        (esperado 400) register name numérico
+OK   400        (esperado 400) register email numérico
+OK   400        (esperado 400) register password objeto
+OK   400        (esperado 400) register sem corpo
+OK   400        (esperado 400) register JSON malformado
+OK   400        (esperado 400) register corpo é array
+OK   400        (esperado 400) register email inválido
+OK   400        (esperado 400) register palavra-passe curta
+OK   400        (esperado 400) register nome só espaços
+OK   400        (esperado 400) login email numérico
+OK   400        (esperado 400) login sem corpo
+OK   400        (esperado 400) login password array
+OK   401        (esperado 401) login credenciais erradas
+OK   401        (esperado 401) rota protegida sem token
+OK   400        (esperado 400) projeto name numérico
+OK   400        (esperado 400) projeto name array
+OK   400        (esperado 400) projeto sem corpo
+OK   400        (esperado 400) projeto name vazio
+OK   400        (esperado 400) projeto name >100
+OK   400        (esperado 400) DELETE projeto id=abc
+OK   400        (esperado 400) DELETE projeto id=12abc
+OK   400        (esperado 400) DELETE projeto id=99999999999
+OK   400        (esperado 400) DELETE projeto id=-1
+OK   400        (esperado 400) DELETE projeto id=0
+OK   400        (esperado 400) DELETE projeto id=1.5
+OK   400        (esperado 400) DELETE projeto id=1e3
+OK   404        (esperado 404) DELETE projeto inexistente (id válido)
+OK   400        (esperado 400) GET tarefas projectId=abc
+OK   400        (esperado 400) GET tarefas projectId=99999999999
+OK   400        (esperado 400) GET tarefas projectId=0
+OK   404        (esperado 404) GET tarefas projeto inexistente
+OK   400        (esperado 400) filtro status inválido
+OK   400        (esperado 400) filtro status repetido
+OK   400        (esperado 400) filtro search repetido
+OK   400        (esperado 400) filtro priority inválido
+OK   200        (esperado 200) filtros válidos combinados
+OK   400        (esperado 400) tarefa title numérico
+OK   400        (esperado 400) tarefa sem corpo
+OK   400        (esperado 400) tarefa sem title
+OK   400        (esperado 400) tarefa title >150
+OK   400        (esperado 400) tarefa description numérica
+OK   400        (esperado 400) tarefa status numérico
+OK   400        (esperado 400) tarefa status inválido
+OK   400        (esperado 400) tarefa priority objeto
+OK   400        (esperado 400) tarefa deadline numérico
+OK   400        (esperado 400) tarefa deadline texto
+OK   400        (esperado 400) tarefa deadline 2026-02-30
+OK   400        (esperado 400) tarefa deadline mês 13
+OK   404        (esperado 404) tarefa projeto de outro/inexistente
+OK   201        (esperado 201) tarefa mínima válida
+OK   201        (esperado 201) tarefa com deadline null
+OK   400        (esperado 400) PUT tarefa id=abc
+OK   400        (esperado 400) PUT tarefa id=99999999999
+OK   400        (esperado 400) PUT tarefa id=0
+OK   400        (esperado 400) PUT sem corpo
+OK   400        (esperado 400) PUT corpo vazio {}
+OK   400        (esperado 400) PUT title numérico
+OK   400        (esperado 400) PUT title vazio
+OK   400        (esperado 400) PUT status inválido
+OK   400        (esperado 400) PUT deadline inválido
+OK   400        (esperado 400) PUT description numérica
+OK   404        (esperado 404) PUT tarefa inexistente (id válido)
+OK   200        (esperado 200) PUT só estado
+OK   200        (esperado 200) PUT limpar descrição e data
+OK   NULL       (esperado NULL) PUT limpou descrição e data (NULL)
+OK   200        (esperado 200) PUT todos os campos
+OK   400        (esperado 400) DELETE tarefa id=abc
+OK   404        (esperado 404) DELETE tarefa inexistente
+OK   200        (esperado 200) DELETE tarefa válida
+OK   404        (esperado 404) rota desconhecida
+
+74/74 testes passaram; erros 500: 0

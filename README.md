@@ -478,3 +478,7 @@ TaskNova helps individuals and small teams organize their work into projects and
 - Dark mode toggle
 - Deployment to a cloud provider with HTTPS
 - Fully responsive dashboard (collapsible sidebar on small screens)
+
+## 14. AI-Assisted Development
+
+An AI assistant (Claude) was used as a pair-programming and review assistant. The developer ran, tested and committed every change. The repository contains a [`CLAUDE.md`](CLAUDE.md) configuration file with the project rules, and [`docs/AI-USAGE.md`](docs/AI-USAGE.md) explains how the assistant was used and shows a verified example (server-side validation: 27 of 74 checks passing with 14 server errors before the fix, 74 of 74 with none after).
