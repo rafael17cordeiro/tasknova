@@ -15,20 +15,12 @@ export const getProjects = async (req, res) => {
 
 export const createProject = async (req, res) => {
   try {
-    const { name } = req.body;
-
-    if (!name || name.trim().length === 0) {
-      return res.status(400).json({ message: "Project name is required" });
-    }
-    if (name.trim().length > 100) {
-      return res
-        .status(400)
-        .json({ message: "Project name must have at most 100 characters" });
-    }
+    // O nome já foi validado (texto, 1 a 100 caracteres) e limpo de espaços
+    const { name } = req.validated.body;
 
     const result = await pool.query(
       "INSERT INTO projects (user_id, name) VALUES ($1, $2) RETURNING id, name, created_at",
-      [req.userId, name.trim()],
+      [req.userId, name],
     );
     res.status(201).json({ project: result.rows[0] });
   } catch (error) {
@@ -39,10 +31,8 @@ export const createProject = async (req, res) => {
 
 export const deleteProject = async (req, res) => {
   try {
-    const projectId = parseInt(req.params.id, 10);
-    if (Number.isNaN(projectId)) {
-      return res.status(400).json({ message: "Invalid project id" });
-    }
+    // O id já foi validado e convertido para número inteiro positivo
+    const { id: projectId } = req.validated.params;
 
     // O filtro por user_id garante que só se apaga um projeto próprio
     const result = await pool.query(

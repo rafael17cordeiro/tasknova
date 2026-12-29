@@ -9,50 +9,27 @@ const generateToken = (userId) => {
   });
 };
 
-// Validação simples de formato de email
-const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
 export const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    // Dados já validados e normalizados pelo middleware (Zod):
+    // nome sem espaços nas pontas, email em minúsculas e com formato correto
+    const { name, email, password } = req.validated.body;
 
-    // 1. Validar os dados recebidos
-    if (!name || !email || !password) {
-      return res
-        .status(400)
-        .json({ message: "Name, email and password are required" });
-    }
-    if (name.trim().length < 2 || name.trim().length > 100) {
-      return res
-        .status(400)
-        .json({ message: "Name must have between 2 and 100 characters" });
-    }
-    if (!isValidEmail(email)) {
-      return res.status(400).json({ message: "Invalid email format" });
-    }
-    if (password.length < 6) {
-      return res
-        .status(400)
-        .json({ message: "Password must have at least 6 characters" });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    // 2. Verificar se o email já existe
+    // Verificar se o email já existe
     const existing = await pool.query("SELECT id FROM users WHERE email = $1", [
-      normalizedEmail,
+      email,
     ]);
     if (existing.rows.length > 0) {
       return res.status(400).json({ message: "Email already registered" });
     }
 
-    // 3. Fazer o hash da palavra-passe (10 = custo computacional)
+    // Fazer o hash da palavra-passe (10 = custo computacional)
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // 4. Guardar o utilizador (consulta parametrizada: previne SQL injection)
+    // Guardar o utilizador (consulta parametrizada: previne SQL injection)
     const result = await pool.query(
       "INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email",
-      [name.trim(), normalizedEmail, passwordHash],
+      [name, email, passwordHash],
     );
 
     const user = result.rows[0];
@@ -65,19 +42,11 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res
-        .status(400)
-        .json({ message: "Email and password are required" });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
+    const { email, password } = req.validated.body;
 
     const result = await pool.query(
       "SELECT id, name, email, password_hash FROM users WHERE email = $1",
-      [normalizedEmail],
+      [email],
     );
 
     // Mensagem genérica: não revela se foi o email ou a palavra-passe que falhou
