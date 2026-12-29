@@ -4,12 +4,12 @@
 
 Yes. The AI assistant **Claude** (Anthropic) was used throughout the project as a pair-programming and review assistant, in a chat interface. The developer decided the scope and architecture, ran every command, read and tested every change, and made every commit. The assistant never had direct write access to the repository.
 
-| Phase                          | How the assistant was used                                                                                                         |
-| :----------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| Milestones M0 to M4            | Step-by-step guidance for each milestone: structure, SQL schema, Express routes and controllers, React components, Dockerfiles     |
-| Code understanding             | A walkthrough of each file, so the developer could explain every part of the code                                                  |
-| Documentation                  | Drafts of the README and of the project report, reviewed and corrected by the developer                                            |
-| Review feedback (this section) | Analysis of each issue raised in the review, then an implementation plan, a fix, and a verification for each one                    |
+| Phase                          | How the assistant was used                                                                                                     |
+| :----------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
+| Milestones M0 to M4            | Step-by-step guidance for each milestone: structure, SQL schema, Express routes and controllers, React components, Dockerfiles |
+| Code understanding             | A walkthrough of each file, so the developer could explain every part of the code                                              |
+| Documentation                  | Drafts of the README and of the project report, reviewed and corrected by the developer                                        |
+| Review feedback (this section) | Analysis of each issue raised in the review, then an implementation plan, a fix, and a verification for each one               |
 
 Rules the developer followed when using the assistant:
 
@@ -52,23 +52,25 @@ The assistant received the review text and this request (translated from Portugu
 
 The suite was run twice by the developer, with the same test file:
 
-| Run                                                | Code                                            | Passed   | HTTP 500 errors |
-| :------------------------------------------------- | :---------------------------------------------- | :------- | :-------------- |
-| [Before](ai-evidence/validation-before.txt)        | Commit `81e85dd` (before the validation fix)    | 27 of 74 | 14              |
-| [After](ai-evidence/validation-after.txt)          | Current `main`, through Nginx on port 8080      | 74 of 74 | 0               |
+| Run                                         | Code                                         | Passed   | HTTP 500 errors |
+| :------------------------------------------ | :------------------------------------------- | :------- | :-------------- |
+| [Before](ai-evidence/validation-before.txt) | Commit `81e85dd` (before the validation fix) | 27 of 74 | 14              |
+| [After](ai-evidence/validation-after.txt)   | Current `main`, through Nginx on port 8080   | 74 of 74 | 0               |
 
-The labels inside the test file and the two result files are in Portuguese, the language the suite was first written in. The last line reads `testes passaram; erros 500` ("tests passed; 500 errors").
+The two result files were produced with the test labels in Portuguese. The labels were translated into English afterwards; the status codes, the order of the checks and the totals are unchanged.
+
+The last line of each result file is the summary (`27/74 tests passed; 500 errors: 14` and `74/74 tests passed; 500 errors: 0`).
 
 **Examples from the "before" run** (test numbers refer to the result file):
 
-| Test | Request                                   | Before                  | After |
-| :--- | :---------------------------------------- | :---------------------- | :---- |
-| 5    | Register with a numeric `name`            | `500 Server error`      | `400` |
-| 8    | Register without a body                   | `500 Server error`      | `400` |
-| 19   | Create a project with a numeric `name`    | `500 Server error`      | `400` |
-| 26   | `DELETE /projects/99999999999`            | `500 Server error`      | `400` |
-| 57   | `PUT /tasks/99999999999`                  | `500 Server error`      | `400` |
-| 29   | `DELETE /projects/1.5`                    | `200 Project deleted`   | `400` |
+| Test | Request                                | Before                | After |
+| :--- | :------------------------------------- | :-------------------- | :---- |
+| 5    | Register with a numeric `name`         | `500 Server error`    | `400` |
+| 8    | Register without a body                | `500 Server error`    | `400` |
+| 19   | Create a project with a numeric `name` | `500 Server error`    | `400` |
+| 26   | `DELETE /projects/99999999999`         | `500 Server error`    | `400` |
+| 57   | `PUT /tasks/99999999999`               | `500 Server error`    | `400` |
+| 29   | `DELETE /projects/1.5`                 | `200 Project deleted` | `400` |
 
 Test 29 exposed a bug that the review did not mention. The old code converted `1.5` to the number `1`, so a malformed identifier **deleted a real project**. In the "before" run this removed the project that the suite itself had created, and most of the later checks (27 of them) failed with `Project not found` or `Task not found` as a consequence.
 
