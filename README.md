@@ -192,11 +192,13 @@ During the milestones, development was done on the `main` branch with small, fre
 
 After the first delivery, each review fix was developed on its own branch and merged through a pull request:
 
-| Branch                     | Change                                                                                  |
-| :------------------------- | :-------------------------------------------------------------------------------------- |
-| `fix/server-validation`    | Server-side validation with Zod, central error handler and automated API tests          |
-| `fix/docker-nginx-proxy`   | Nginx reverse proxy for the API, no published database or backend ports, simpler `.env` |
-| `docs/node-postman-health` | Node.js version, complete Postman collection and health check documentation             |
+| Branch (pull request)           | Change                                                                                  |
+| :------------------------------ | :-------------------------------------------------------------------------------------- |
+| `fix/server-validation` (#1)    | Server-side validation with Zod, central error handler and automated API tests          |
+| `fix/docker-nginx-proxy` (#2)   | Nginx reverse proxy for the API, no published database or backend ports, simpler `.env` |
+| `docs/node-postman-health` (#3) | Node.js version, complete Postman collection and health check documentation             |
+| `docs/ai-usage` (#4)            | AI usage documentation, `CLAUDE.md` and validation test evidence                        |
+| `chore/english-only` (#5)       | Remaining Portuguese comments, messages and test labels translated to English           |
 
 ### Task breakdown
 
